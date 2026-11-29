@@ -1,6 +1,7 @@
 <div align="center">
 
 <img src="https://raw.githubusercontent.com/rishabhnjadhav/DevProof/main/app/icon.svg" alt="DevProof logo" width="72" /> 
+
 # DevProof
 
 ### Turn raw logs into bug reports worth reading.
