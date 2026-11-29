@@ -6,7 +6,7 @@
 
 Paste a stack trace. Find the signal. Redact secrets. Ship a report that gives the next person somewhere useful to start.
 
-[**Open DevProof →**](https://devproof.devs.surf)
+[**Open DevProof →**](https://devproof.rishabhnjadhav1901.workers.dev/)
 
 <br />
 
