@@ -29,17 +29,7 @@ Logs are full of useful clues—and noise. DevProof turns terminal output, stack
 
 Analysis and redaction happen in your browser. Your logs stay there unless you explicitly choose to publish a sanitized report.
 
-## From raw output to a useful report
 
-```mermaid
-flowchart LR
-    A[Paste or add logs] --> B[Analyze errors and stack frames]
-    B --> C[Review detected secrets]
-    C --> D[Edit the report]
-    D --> E{Choose what happens next}
-    E -->|Export| F[Markdown · JSON · HTML]
-    E -->|Explicitly publish| G[Sanitized share link]
-```
 
 ## What it does
 
