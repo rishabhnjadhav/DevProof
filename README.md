@@ -1,12 +1,12 @@
 <div align="center">
 
-# DevProof
+<img src="https://raw.githubusercontent.com/rishabhnjadhav/DevProof/main/app/icon.svg" alt="DevProof logo" width="72" /> # DevProof
 
 ### Turn raw logs into bug reports worth reading.
 
 Paste a stack trace. Find the signal. Redact secrets. Ship a report that gives the next person somewhere useful to start.
 
-[**Open DevProof →**](https://devproof.rishabhnjadhav1901.workers.dev/)
+[**Open DevProof →**](<a href="https://devproof.rishabhnjadhav1901.workers.dev/" target="_blank" rel="noopener noreferrer"><strong>Open DevProof ↗</strong></a>)
 
 <br />
 
