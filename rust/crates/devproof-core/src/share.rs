@@ -74,7 +74,8 @@ fn log_section(id: String, name: String, content: String) -> LogSection {
         source: LogSource::Paste,
         bytes: content.len(),
         content,
-        created_at: js::now_iso8601(),
+        // Internal only: not part of the stored payload.
+        created_at: String::new(),
         file_name: None,
     }
 }

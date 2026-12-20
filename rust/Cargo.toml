@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/devproof-core", "crates/devproof-node"]
+members = ["crates/devproof-core", "crates/devproof-node", "crates/devproof-wasm"]
 
 [workspace.package]
 version = "0.1.0"

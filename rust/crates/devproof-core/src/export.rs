@@ -110,7 +110,9 @@ fn field_section(id: &str, name: &str, content: &str) -> LogSection {
         name: name.to_string(),
         source: LogSource::Paste,
         content: content.to_string(),
-        created_at: js::now_iso8601(),
+        // Internal only: never part of the scan or export output, and avoids
+        // depending on wall-clock time in WASM builds.
+        created_at: String::new(),
         file_name: None,
         bytes: content.len(),
     }

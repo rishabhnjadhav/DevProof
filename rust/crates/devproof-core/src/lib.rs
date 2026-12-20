@@ -18,6 +18,7 @@ pub mod redact;
 pub mod report;
 pub mod secrets;
 pub mod share;
+#[cfg(feature = "store")]
 pub mod store;
 pub mod types;
 pub mod validation;
@@ -50,6 +51,7 @@ pub use share::{
     sanitize_share_request, sanitize_share_request_at, server_redaction_preferences,
     strip_control_characters, SanitizedShare,
 };
+#[cfg(feature = "store")]
 pub use store::{
     hash_delete_token, CreatedReport, DeleteResult, ReportStore, StoreError, StoredReport,
     DATABASE_FILE, MAX_PAYLOAD_BYTES,
