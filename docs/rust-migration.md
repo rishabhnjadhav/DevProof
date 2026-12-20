@@ -1,6 +1,6 @@
 # DevProof Rust migration
 
-Status: Phase 2 complete.
+Status: Phase 3 complete.
 Branch: `rust-rewrite` (never `main`).
 
 ## 1. Repository audit
@@ -128,6 +128,10 @@ The existing detectors use JavaScript regex features, including lookbehind. Rust
 `regex` crate does not support lookaround. The parity options are the `regress` crate
 (ECMAScript-compatible engine) or `fancy-regex`. This must be settled with a differential
 corpus before porting `lib/secrets.ts`.
+
+Resolved for analysis in Phase 3: a hybrid backend uses Rust `regex` after an explicit
+ECMAScript-semantics translation, and keeps `regress` for patterns that need
+backreferences or UTF-16-counted bounded repetition. See section 11.
 
 ## 4. Migration phases
 
@@ -327,3 +331,118 @@ cargo fmt --check   clean
 Next phase: Phase 3 (exception and stack-trace refinements) can proceed for
 correctness, but production integration stays blocked on the performance
 finding above.
+
+## 11. Phase 3 result
+
+Goal: remove the 2-4x slowdown measured in Phase 2 without changing behaviour.
+
+### Bottlenecks with evidence
+
+The Phase 2 release profile over the 20k-line dataset showed the ECMAScript
+engine dominating: HTTP pattern 38.4 ms, file-reference scan 37.1 ms,
+timestamp detection 37.7 ms, exception pattern 30.1 ms, error marker 29.4 ms,
+level pattern 25.1 ms, Ruby frame 18.1 ms and `parse_frame` 28.8 ms (these
+overlap because the full pipeline calls some of them conditionally).
+
+After the hybrid backend, the same profile showed `parse_frame` 16.5 ms,
+timestamp detection 10.0 ms, file scan 8.5 ms, level 3.5 ms and exception
+3.1 ms. The next bottleneck was algorithmic, not regex: for every detected
+error the port re-parsed each line of its extracted stack to count frames
+(300 errors x up to 440 lines on the stack-heavy dataset).
+
+### Optimizations implemented
+
+1. **Hybrid regex backend** (`matcher.rs`): Rust `regex` where ECMAScript
+   semantics can be translated exactly, `regress` where they cannot.
+2. **Explicit ECMAScript translation**: ASCII `\d`/`\w`/`\b`, the exact
+   JavaScript `\s` set (includes U+FEFF, excludes U+0085), JavaScript dot
+   (excludes all line terminators), and ASCII-only case folding.
+3. **Allocation-free matches**: capture groups live in an inline array instead
+   of a `Vec` per match.
+4. **Precomputed line scan**: blank/header/continuation facts are computed once
+   per section instead of on every stack-window step.
+5. **Frame counting from parsed data**: the stack builder counts frames against
+   the already-parsed line set while applying the 20k cap; only a line cut by
+   the cap is parsed again.
+6. **Set instead of map**: frame line numbers use `HashSet<usize>`; parsed
+   frames were never read back, only their presence.
+7. **`parse_frame` prechecks**: cheap `contains`/prefix checks gate the Python,
+   Go, Ruby and generic regexes.
+8. **Timestamp early exit**: once a pattern matches at index 0, no later
+   pattern can be earlier or win a tie.
+
+### Regex backend classification
+
+| Engine | Patterns | Why |
+| --- | --- | --- |
+| Rust `regex` | Every analysis, cleanup and normalization pattern except the two below | Translated ECMAScript semantics |
+| `regress` | `QUOTED_STRING_RE` | Backreference `\1` |
+| `regress` | Bracketed timestamp `\[(\d{4}-... [^\]]{0,40})\]` | Bounded repetition counts UTF-16 units in JavaScript |
+
+`LEVEL_RE` is on `regex` with the trailing boundary consumed instead of a
+lookahead; `replace_level` replaces only through the level token so the output
+matches TypeScript. `BARE_ERROR_RE`'s lookahead becomes a consuming suffix
+because only match existence is used.
+
+### Differential and fuzz results
+
+- The 58-case corpus replays the complete JSON result: pass.
+- The deeper one-off fuzz run (150 cases x 150 lines = 22,500 lines) was
+  recorded from TypeScript and replayed in Rust: pass. The standard 10-case
+  corpus is what is committed.
+- The hybrid translation initially failed one case: `LEVEL_RE` consumed the
+  trailing separator, shortening a cleaned message in the Go panic case. The
+  fix was `replace_level`, not a fixture change.
+
+### Benchmarks
+
+Same machine, Node 26.15.0, Rust 1.100.1 release. Three independent sessions
+of each harness; each session uses two warm-ups and medians of
+30/15/5/10/10 runs. Values are the median of the three session medians.
+
+| dataset | TS ms | Rust before ms | Rust after ms | after vs before | TS / after | TS MiB/s | Rust MiB/s | TS RSS MB | Rust RSS MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| small | 0.40 | 0.78 | 0.19 | 4.11x | 2.11x | 5.8 | 12.2 | 78 | 7 |
+| medium | 9.40 | 37.84 | 8.66 | 4.37x | 1.09x | 14.6 | 15.9 | 95 | 8 |
+| large | 51.29 | 217.80 | 43.79 | 4.97x | 1.17x | 17.9 | 21.0 | 138 | 10 |
+| repeated | 88.07 | 327.94 | 33.28 | 9.85x | 2.65x | 6.1 | 16.0 | 244 | 10 |
+| stack | 90.96 | 330.22 | 34.57 | 9.55x | 2.63x | 3.5 | 9.2 | 252 | 9 |
+
+The before column was produced by checking out the Phase 2 commit in a
+temporary worktree and running the same harness three times. RSS is
+process-wide and coarse: Node keeps a much larger runtime/heap footprint, so
+the memory comparison is directionally honest but not an isolated allocation
+measurement.
+
+### Quality checks
+
+```
+npm test            32 passed (8 files)
+npm run typecheck   clean
+npm run build       success
+cargo test          37 passed (33 unit, 1 parity, 3 contracts)
+cargo clippy        clean with -D warnings
+cargo fmt --check   clean
+```
+
+### Remaining limitations
+
+- Rust `regex` dot matches scalar values while JavaScript non-`u` dot matches
+  UTF-16 units. Patterns with bounded repetition over dot or a negated class
+  stay on `regress`; unbounded patterns are insensitive to the difference.
+- Truncation that splits a surrogate pair is still lossy in Rust (U+FFFD).
+- `localeCompare` remains environment-dependent in TypeScript; Rust pins
+  ICU4X root collation.
+- ICU4X collation adds a sizeable dependency. Review binary size before any
+  WASM build.
+- There is no WASM build yet, and the napi adapter is Node-only. Production
+  browser analysis still runs TypeScript.
+
+### Recommendation
+
+Parity is proven and the Rust engine is now faster on all measured datasets,
+so the performance blocker is cleared. It is not yet ready to replace the
+production implementation: build a WASM target, put the differential corpus in
+CI, review the ICU/WASM size cost, and roll it out behind a feature flag with
+the TypeScript path as the fallback. Server-side sharing could adopt the napi
+adapter earlier because it is already Node-only.

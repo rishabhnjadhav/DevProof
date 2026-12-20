@@ -63,9 +63,28 @@ cargo run --release --manifest-path rust/Cargo.toml -p devproof-core \
 ```
 
 Both harnesses read the same generated datasets, do two warm-up runs and report
-the median of repeated runs. See `docs/rust-migration.md` for the measured
-Phase 2 results. The Rust analysis engine is currently slower than the
-TypeScript one, so it is not wired into the application.
+the median of repeated runs. After the Phase 3 optimizations the Rust engine is
+faster than the TypeScript engine on all five datasets (1.1x-2.6x, from three
+benchmark sessions). See `docs/rust-migration.md` for the full before/after
+table. The Rust engine is still not wired into the application: the browser
+path needs a WASM build, and the Node adapter is only suitable for server-side
+work.
+
+### Regex engine classification
+
+| Engine | Patterns | Reason |
+| --- | --- | --- |
+| Rust `regex` | Every analysis/cleanup/normalization pattern except the two below | Translated ECMAScript semantics (see `matcher.rs` docs) |
+| `regress` | `QUOTED_STRING_RE` | Backreference `\1` |
+| `regress` | Bracketed timestamp `\[(\d{4}-... [^\]]{0,40})\]` | Bounded repetition counts UTF-16 units in JavaScript |
+
+Two patterns deserve a note:
+
+- `LEVEL_RE` runs on `regex` with the trailing boundary consumed instead of a
+  lookahead. `replace_level` replaces only through the level token, so the
+  output is identical to the TypeScript replacement.
+- `BARE_ERROR_RE`'s lookahead is translated to a consuming suffix because only
+  match existence is used.
 
 ## Contract fixtures
 
