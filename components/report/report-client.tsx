@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   Check,
@@ -26,7 +26,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { analyzeLogs } from "@/lib/analysis";
+import { analyzeLogsWithFallback, preloadWasmAnalysis, wasmAnalysisEnabled } from "@/lib/wasm/analysis";
 import { CATEGORY_DESCRIPTIONS, CATEGORY_LABELS } from "@/lib/constants";
 import { BUG_CATEGORIES } from "@/lib/types";
 import { sanitizeReportFields, type ExportInput } from "@/lib/export";
@@ -116,7 +116,11 @@ export function ReportClient() {
     [sections],
   );
 
-  const createFromLogs = () => {
+  useEffect(() => {
+    if (wasmAnalysisEnabled()) void preloadWasmAnalysis();
+  }, []);
+
+  const createFromLogs = async () => {
     if (contentSections.length === 0) {
       toast({
         title: "No log content",
@@ -125,7 +129,7 @@ export function ReportClient() {
       });
       return;
     }
-    const nextAnalysis = analyzeLogs(sections);
+    const nextAnalysis = (await analyzeLogsWithFallback(sections)).analysis;
     const nextScan = scanSecrets(sections, settings.redaction);
     const nextRedaction = redactSections(contentSections, nextScan.matches, decisions);
     const nextReport = createReportDraft(nextAnalysis, contentSections, nextRedaction.summary);
@@ -138,7 +142,7 @@ export function ReportClient() {
     });
   };
 
-  const rebuild = () => {
+  const rebuild = async () => {
     if (!report) return;
     if (contentSections.length === 0) {
       setConfirmRebuild(false);
@@ -149,7 +153,7 @@ export function ReportClient() {
       });
       return;
     }
-    const nextAnalysis = analyzeLogs(sections);
+    const nextAnalysis = (await analyzeLogsWithFallback(sections)).analysis;
     const nextScan = scanSecrets(sections, settings.redaction);
     const nextRedaction = redactSections(contentSections, nextScan.matches, decisions);
     const fresh = createReportDraft(nextAnalysis, contentSections, nextRedaction.summary);
@@ -282,6 +286,7 @@ export function ReportClient() {
   if (!report) {
     return (
       <div className="mx-auto max-w-[920px] px-5 py-16">
+        <h1 className="sr-only">Report editor</h1>
         <EmptyState
           icon={<FileText className="size-5" aria-hidden />}
           title="No report draft yet"

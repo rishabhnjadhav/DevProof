@@ -25,7 +25,7 @@ import { useDevProof, useToast } from "@/components/providers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { analyzeLogs } from "@/lib/analysis";
+import { analyzeLogsWithFallback, preloadWasmAnalysis, wasmAnalysisEnabled } from "@/lib/wasm/analysis";
 import { formatBytes, byteSize, cn, pluralize, signatureForSections, truncate } from "@/lib/utils";
 import { readLogFile, validateLogFile } from "@/lib/files";
 import { createReportDraft } from "@/lib/report";
@@ -143,6 +143,10 @@ export function WorkspaceClient() {
     }
   }, [hydrated, demoRequested, sections.length, draft.report, addSection, replaceSections, router, toast]);
 
+  useEffect(() => {
+    if (wasmAnalysisEnabled()) void preloadWasmAnalysis();
+  }, []);
+
   const runAnalysis = useCallback(() => {
     const emptySections = sections.filter((section) => !section.content.trim());
     setInvalidIds(new Set(emptySections.map((section) => section.id)));
@@ -157,9 +161,9 @@ export function WorkspaceClient() {
 
     if (analysisTimer.current) window.clearTimeout(analysisTimer.current);
     setIsAnalyzing(true);
-    analysisTimer.current = window.setTimeout(() => {
+    analysisTimer.current = window.setTimeout(async () => {
       try {
-        const result = analyzeLogs(sections);
+        const { analysis: result } = await analyzeLogsWithFallback(sections);
         setAnalysis(result);
         setActiveTab("findings");
         toast({
@@ -184,7 +188,7 @@ export function WorkspaceClient() {
     }, 180);
   }, [contentSections.length, sections, setAnalysis, scrollToAnalysis, toast]);
 
-  const handleCreateReport = useCallback(() => {
+  const handleCreateReport = useCallback(async () => {
     if (contentSections.length === 0) {
       toast({
         title: "Add a log first",
@@ -205,7 +209,7 @@ export function WorkspaceClient() {
 
     let nextAnalysis = analysis;
     if (!nextAnalysis || stale) {
-      nextAnalysis = analyzeLogs(sections);
+      nextAnalysis = (await analyzeLogsWithFallback(sections)).analysis;
       setAnalysis(nextAnalysis);
     }
     const nextScan = !analysis || stale ? scanSecrets(sections, settings.redaction) : scan;

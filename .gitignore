@@ -15,3 +15,9 @@ coverage
 # Rust
 rust/target/
 *.node
+
+# Generated browser WASM package
+public/wasm/
+# Playwright artifacts
+playwright-report/
+test-results/
