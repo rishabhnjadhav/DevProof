@@ -1,0 +1,1422 @@
+[
+  {
+    "name": "validation:valid",
+    "input": {
+      "report": {
+        "version": 1,
+        "title": "Test",
+        "summary": "Summary",
+        "category": "runtime",
+        "errorMessage": "Error",
+        "stackTrace": "Stack",
+        "reproductionSteps": [
+          "Step 1"
+        ],
+        "expectedBehavior": "Expected",
+        "actualBehavior": "Actual",
+        "environment": {
+          "os": "Linux",
+          "runtime": "Node",
+          "browser": "",
+          "appVersion": "",
+          "deployment": "",
+          "dependencies": ""
+        },
+        "notes": "",
+        "includeLogs": true,
+        "includedSectionIds": [
+          "sec-1"
+        ],
+        "createdAt": "2026-11-24T09:42:30.000Z",
+        "updatedAt": "2026-11-24T09:42:30.000Z",
+        "source": {
+          "sectionNames": [
+            "app.log"
+          ],
+          "analyzedAt": "2026-11-24T09:42:30.000Z",
+          "errorCount": 1,
+          "warningCount": 0
+        }
+      },
+      "logs": [
+        {
+          "name": "app.log",
+          "content": "Error log",
+          "redactions": 1
+        }
+      ],
+      "redactionSummary": {
+        "detected": 1,
+        "redacted": 1,
+        "kept": 0,
+        "byCategory": {},
+        "placeholders": []
+      },
+      "customPatterns": []
+    },
+    "expected": {
+      "payload": {
+        "version": 1,
+        "report": {
+          "version": 1,
+          "title": "Test",
+          "summary": "Summary",
+          "category": "runtime",
+          "errorMessage": "Error",
+          "stackTrace": "Stack",
+          "reproductionSteps": [
+            "Step 1"
+          ],
+          "expectedBehavior": "Expected",
+          "actualBehavior": "Actual",
+          "environment": {
+            "os": "Linux",
+            "runtime": "Node",
+            "browser": "",
+            "appVersion": "",
+            "deployment": "",
+            "dependencies": ""
+          },
+          "notes": "",
+          "includeLogs": true,
+          "includedSectionIds": [
+            "sec-1"
+          ],
+          "createdAt": "2026-11-24T09:42:30.000Z",
+          "updatedAt": "2026-11-24T09:42:30.000Z",
+          "source": {
+            "sectionNames": [
+              "app.log"
+            ],
+            "analyzedAt": "2026-11-24T09:42:30.000Z",
+            "errorCount": 1,
+            "warningCount": 0
+          }
+        },
+        "logs": [
+          {
+            "name": "app.log",
+            "content": "Error log",
+            "redactions": 0
+          }
+        ],
+        "redactionSummary": {
+          "detected": 0,
+          "redacted": 0,
+          "kept": 0,
+          "byCategory": {},
+          "placeholders": [],
+          "reportFields": 0
+        },
+        "sharedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "serverRedactions": 0
+    }
+  },
+  {
+    "name": "validation:valid-extra-keys",
+    "input": {
+      "report": {
+        "version": 1,
+        "title": "Test",
+        "summary": "Summary",
+        "category": "runtime",
+        "errorMessage": "Error",
+        "stackTrace": "Stack",
+        "reproductionSteps": [
+          "Step 1"
+        ],
+        "expectedBehavior": "Expected",
+        "actualBehavior": "Actual",
+        "environment": {
+          "os": "Linux",
+          "runtime": "Node",
+          "browser": "",
+          "appVersion": "",
+          "deployment": "",
+          "dependencies": ""
+        },
+        "notes": "",
+        "includeLogs": true,
+        "includedSectionIds": [
+          "sec-1"
+        ],
+        "createdAt": "2026-11-24T09:42:30.000Z",
+        "updatedAt": "2026-11-24T09:42:30.000Z",
+        "source": {
+          "sectionNames": [
+            "app.log"
+          ],
+          "analyzedAt": "2026-11-24T09:42:30.000Z",
+          "errorCount": 1,
+          "warningCount": 0
+        }
+      },
+      "logs": [
+        {
+          "name": "app.log",
+          "content": "Error log",
+          "redactions": 1
+        }
+      ],
+      "redactionSummary": {
+        "detected": 1,
+        "redacted": 1,
+        "kept": 0,
+        "byCategory": {},
+        "placeholders": []
+      },
+      "customPatterns": []
+    },
+    "expected": {
+      "payload": {
+        "version": 1,
+        "report": {
+          "version": 1,
+          "title": "Test",
+          "summary": "Summary",
+          "category": "runtime",
+          "errorMessage": "Error",
+          "stackTrace": "Stack",
+          "reproductionSteps": [
+            "Step 1"
+          ],
+          "expectedBehavior": "Expected",
+          "actualBehavior": "Actual",
+          "environment": {
+            "os": "Linux",
+            "runtime": "Node",
+            "browser": "",
+            "appVersion": "",
+            "deployment": "",
+            "dependencies": ""
+          },
+          "notes": "",
+          "includeLogs": true,
+          "includedSectionIds": [
+            "sec-1"
+          ],
+          "createdAt": "2026-11-24T09:42:30.000Z",
+          "updatedAt": "2026-11-24T09:42:30.000Z",
+          "source": {
+            "sectionNames": [
+              "app.log"
+            ],
+            "analyzedAt": "2026-11-24T09:42:30.000Z",
+            "errorCount": 1,
+            "warningCount": 0
+          }
+        },
+        "logs": [
+          {
+            "name": "app.log",
+            "content": "Error log",
+            "redactions": 0
+          }
+        ],
+        "redactionSummary": {
+          "detected": 0,
+          "redacted": 0,
+          "kept": 0,
+          "byCategory": {},
+          "placeholders": [],
+          "reportFields": 0
+        },
+        "sharedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "serverRedactions": 0
+    }
+  },
+  {
+    "name": "validation:valid-custom-patterns-default",
+    "input": {
+      "report": {
+        "version": 1,
+        "title": "Test",
+        "summary": "Summary",
+        "category": "runtime",
+        "errorMessage": "Error",
+        "stackTrace": "Stack",
+        "reproductionSteps": [
+          "Step 1"
+        ],
+        "expectedBehavior": "Expected",
+        "actualBehavior": "Actual",
+        "environment": {
+          "os": "Linux",
+          "runtime": "Node",
+          "browser": "",
+          "appVersion": "",
+          "deployment": "",
+          "dependencies": ""
+        },
+        "notes": "",
+        "includeLogs": true,
+        "includedSectionIds": [
+          "sec-1"
+        ],
+        "createdAt": "2026-11-24T09:42:30.000Z",
+        "updatedAt": "2026-11-24T09:42:30.000Z",
+        "source": {
+          "sectionNames": [
+            "app.log"
+          ],
+          "analyzedAt": "2026-11-24T09:42:30.000Z",
+          "errorCount": 1,
+          "warningCount": 0
+        }
+      },
+      "logs": [
+        {
+          "name": "app.log",
+          "content": "Error log",
+          "redactions": 1
+        }
+      ],
+      "redactionSummary": {
+        "detected": 1,
+        "redacted": 1,
+        "kept": 0,
+        "byCategory": {},
+        "placeholders": []
+      },
+      "customPatterns": []
+    },
+    "expected": {
+      "payload": {
+        "version": 1,
+        "report": {
+          "version": 1,
+          "title": "Test",
+          "summary": "Summary",
+          "category": "runtime",
+          "errorMessage": "Error",
+          "stackTrace": "Stack",
+          "reproductionSteps": [
+            "Step 1"
+          ],
+          "expectedBehavior": "Expected",
+          "actualBehavior": "Actual",
+          "environment": {
+            "os": "Linux",
+            "runtime": "Node",
+            "browser": "",
+            "appVersion": "",
+            "deployment": "",
+            "dependencies": ""
+          },
+          "notes": "",
+          "includeLogs": true,
+          "includedSectionIds": [
+            "sec-1"
+          ],
+          "createdAt": "2026-11-24T09:42:30.000Z",
+          "updatedAt": "2026-11-24T09:42:30.000Z",
+          "source": {
+            "sectionNames": [
+              "app.log"
+            ],
+            "analyzedAt": "2026-11-24T09:42:30.000Z",
+            "errorCount": 1,
+            "warningCount": 0
+          }
+        },
+        "logs": [
+          {
+            "name": "app.log",
+            "content": "Error log",
+            "redactions": 0
+          }
+        ],
+        "redactionSummary": {
+          "detected": 0,
+          "redacted": 0,
+          "kept": 0,
+          "byCategory": {},
+          "placeholders": [],
+          "reportFields": 0
+        },
+        "sharedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "serverRedactions": 0
+    }
+  },
+  {
+    "name": "validation:valid-custom-pattern",
+    "input": {
+      "report": {
+        "version": 1,
+        "title": "Test",
+        "summary": "Summary",
+        "category": "runtime",
+        "errorMessage": "Error",
+        "stackTrace": "Stack",
+        "reproductionSteps": [
+          "Step 1"
+        ],
+        "expectedBehavior": "Expected",
+        "actualBehavior": "Actual",
+        "environment": {
+          "os": "Linux",
+          "runtime": "Node",
+          "browser": "",
+          "appVersion": "",
+          "deployment": "",
+          "dependencies": ""
+        },
+        "notes": "",
+        "includeLogs": true,
+        "includedSectionIds": [
+          "sec-1"
+        ],
+        "createdAt": "2026-11-24T09:42:30.000Z",
+        "updatedAt": "2026-11-24T09:42:30.000Z",
+        "source": {
+          "sectionNames": [
+            "app.log"
+          ],
+          "analyzedAt": "2026-11-24T09:42:30.000Z",
+          "errorCount": 1,
+          "warningCount": 0
+        }
+      },
+      "logs": [
+        {
+          "name": "app.log",
+          "content": "Error log",
+          "redactions": 1
+        }
+      ],
+      "redactionSummary": {
+        "detected": 1,
+        "redacted": 1,
+        "kept": 0,
+        "byCategory": {},
+        "placeholders": []
+      },
+      "customPatterns": [
+        {
+          "id": "custom-1",
+          "name": "Internal ticket",
+          "pattern": "DEV-[0-9]{4}",
+          "flags": "gi",
+          "enabled": true,
+          "createdAt": "2026-11-24T09:42:30.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "payload": {
+        "version": 1,
+        "report": {
+          "version": 1,
+          "title": "Test",
+          "summary": "Summary",
+          "category": "runtime",
+          "errorMessage": "Error",
+          "stackTrace": "Stack",
+          "reproductionSteps": [
+            "Step 1"
+          ],
+          "expectedBehavior": "Expected",
+          "actualBehavior": "Actual",
+          "environment": {
+            "os": "Linux",
+            "runtime": "Node",
+            "browser": "",
+            "appVersion": "",
+            "deployment": "",
+            "dependencies": ""
+          },
+          "notes": "",
+          "includeLogs": true,
+          "includedSectionIds": [
+            "sec-1"
+          ],
+          "createdAt": "2026-11-24T09:42:30.000Z",
+          "updatedAt": "2026-11-24T09:42:30.000Z",
+          "source": {
+            "sectionNames": [
+              "app.log"
+            ],
+            "analyzedAt": "2026-11-24T09:42:30.000Z",
+            "errorCount": 1,
+            "warningCount": 0
+          }
+        },
+        "logs": [
+          {
+            "name": "app.log",
+            "content": "Error log",
+            "redactions": 0
+          }
+        ],
+        "redactionSummary": {
+          "detected": 0,
+          "redacted": 0,
+          "kept": 0,
+          "byCategory": {},
+          "placeholders": [],
+          "reportFields": 0
+        },
+        "sharedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "serverRedactions": 0
+    }
+  },
+  {
+    "name": "validation:valid-no-logs-included",
+    "input": {
+      "report": {
+        "version": 1,
+        "title": "Test",
+        "summary": "Summary",
+        "category": "runtime",
+        "errorMessage": "Error",
+        "stackTrace": "Stack",
+        "reproductionSteps": [
+          "Step 1"
+        ],
+        "expectedBehavior": "Expected",
+        "actualBehavior": "Actual",
+        "environment": {
+          "os": "Linux",
+          "runtime": "Node",
+          "browser": "",
+          "appVersion": "",
+          "deployment": "",
+          "dependencies": ""
+        },
+        "notes": "",
+        "includeLogs": false,
+        "includedSectionIds": [
+          "sec-1"
+        ],
+        "createdAt": "2026-11-24T09:42:30.000Z",
+        "updatedAt": "2026-11-24T09:42:30.000Z",
+        "source": {
+          "sectionNames": [
+            "app.log"
+          ],
+          "analyzedAt": "2026-11-24T09:42:30.000Z",
+          "errorCount": 1,
+          "warningCount": 0
+        }
+      },
+      "logs": [],
+      "redactionSummary": {
+        "detected": 1,
+        "redacted": 1,
+        "kept": 0,
+        "byCategory": {},
+        "placeholders": []
+      },
+      "customPatterns": []
+    },
+    "expected": {
+      "payload": {
+        "version": 1,
+        "report": {
+          "version": 1,
+          "title": "Test",
+          "summary": "Summary",
+          "category": "runtime",
+          "errorMessage": "Error",
+          "stackTrace": "Stack",
+          "reproductionSteps": [
+            "Step 1"
+          ],
+          "expectedBehavior": "Expected",
+          "actualBehavior": "Actual",
+          "environment": {
+            "os": "Linux",
+            "runtime": "Node",
+            "browser": "",
+            "appVersion": "",
+            "deployment": "",
+            "dependencies": ""
+          },
+          "notes": "",
+          "includeLogs": false,
+          "includedSectionIds": [],
+          "createdAt": "2026-11-24T09:42:30.000Z",
+          "updatedAt": "2026-11-24T09:42:30.000Z",
+          "source": {
+            "sectionNames": [
+              "app.log"
+            ],
+            "analyzedAt": "2026-11-24T09:42:30.000Z",
+            "errorCount": 1,
+            "warningCount": 0
+          }
+        },
+        "logs": [],
+        "redactionSummary": {
+          "detected": 0,
+          "redacted": 0,
+          "kept": 0,
+          "byCategory": {},
+          "placeholders": [],
+          "reportFields": 0
+        },
+        "sharedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "serverRedactions": 0
+    }
+  },
+  {
+    "name": "validation:title-200",
+    "input": {
+      "report": {
+        "version": 1,
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "summary": "Summary",
+        "category": "runtime",
+        "errorMessage": "Error",
+        "stackTrace": "Stack",
+        "reproductionSteps": [
+          "Step 1"
+        ],
+        "expectedBehavior": "Expected",
+        "actualBehavior": "Actual",
+        "environment": {
+          "os": "Linux",
+          "runtime": "Node",
+          "browser": "",
+          "appVersion": "",
+          "deployment": "",
+          "dependencies": ""
+        },
+        "notes": "",
+        "includeLogs": true,
+        "includedSectionIds": [
+          "sec-1"
+        ],
+        "createdAt": "2026-11-24T09:42:30.000Z",
+        "updatedAt": "2026-11-24T09:42:30.000Z",
+        "source": {
+          "sectionNames": [
+            "app.log"
+          ],
+          "analyzedAt": "2026-11-24T09:42:30.000Z",
+          "errorCount": 1,
+          "warningCount": 0
+        }
+      },
+      "logs": [
+        {
+          "name": "app.log",
+          "content": "Error log",
+          "redactions": 1
+        }
+      ],
+      "redactionSummary": {
+        "detected": 1,
+        "redacted": 1,
+        "kept": 0,
+        "byCategory": {},
+        "placeholders": []
+      },
+      "customPatterns": []
+    },
+    "expected": {
+      "payload": {
+        "version": 1,
+        "report": {
+          "version": 1,
+          "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "summary": "Summary",
+          "category": "runtime",
+          "errorMessage": "Error",
+          "stackTrace": "Stack",
+          "reproductionSteps": [
+            "Step 1"
+          ],
+          "expectedBehavior": "Expected",
+          "actualBehavior": "Actual",
+          "environment": {
+            "os": "Linux",
+            "runtime": "Node",
+            "browser": "",
+            "appVersion": "",
+            "deployment": "",
+            "dependencies": ""
+          },
+          "notes": "",
+          "includeLogs": true,
+          "includedSectionIds": [
+            "sec-1"
+          ],
+          "createdAt": "2026-11-24T09:42:30.000Z",
+          "updatedAt": "2026-11-24T09:42:30.000Z",
+          "source": {
+            "sectionNames": [
+              "app.log"
+            ],
+            "analyzedAt": "2026-11-24T09:42:30.000Z",
+            "errorCount": 1,
+            "warningCount": 0
+          }
+        },
+        "logs": [
+          {
+            "name": "app.log",
+            "content": "Error log",
+            "redactions": 0
+          }
+        ],
+        "redactionSummary": {
+          "detected": 0,
+          "redacted": 0,
+          "kept": 0,
+          "byCategory": {},
+          "placeholders": [],
+          "reportFields": 0
+        },
+        "sharedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "serverRedactions": 0
+    }
+  },
+  {
+    "name": "validation:title-trimmed",
+    "input": {
+      "report": {
+        "version": 1,
+        "title": "Hello",
+        "summary": "Summary",
+        "category": "runtime",
+        "errorMessage": "Error",
+        "stackTrace": "Stack",
+        "reproductionSteps": [
+          "Step 1"
+        ],
+        "expectedBehavior": "Expected",
+        "actualBehavior": "Actual",
+        "environment": {
+          "os": "Linux",
+          "runtime": "Node",
+          "browser": "",
+          "appVersion": "",
+          "deployment": "",
+          "dependencies": ""
+        },
+        "notes": "",
+        "includeLogs": true,
+        "includedSectionIds": [
+          "sec-1"
+        ],
+        "createdAt": "2026-11-24T09:42:30.000Z",
+        "updatedAt": "2026-11-24T09:42:30.000Z",
+        "source": {
+          "sectionNames": [
+            "app.log"
+          ],
+          "analyzedAt": "2026-11-24T09:42:30.000Z",
+          "errorCount": 1,
+          "warningCount": 0
+        }
+      },
+      "logs": [
+        {
+          "name": "app.log",
+          "content": "Error log",
+          "redactions": 1
+        }
+      ],
+      "redactionSummary": {
+        "detected": 1,
+        "redacted": 1,
+        "kept": 0,
+        "byCategory": {},
+        "placeholders": []
+      },
+      "customPatterns": []
+    },
+    "expected": {
+      "payload": {
+        "version": 1,
+        "report": {
+          "version": 1,
+          "title": "Hello",
+          "summary": "Summary",
+          "category": "runtime",
+          "errorMessage": "Error",
+          "stackTrace": "Stack",
+          "reproductionSteps": [
+            "Step 1"
+          ],
+          "expectedBehavior": "Expected",
+          "actualBehavior": "Actual",
+          "environment": {
+            "os": "Linux",
+            "runtime": "Node",
+            "browser": "",
+            "appVersion": "",
+            "deployment": "",
+            "dependencies": ""
+          },
+          "notes": "",
+          "includeLogs": true,
+          "includedSectionIds": [
+            "sec-1"
+          ],
+          "createdAt": "2026-11-24T09:42:30.000Z",
+          "updatedAt": "2026-11-24T09:42:30.000Z",
+          "source": {
+            "sectionNames": [
+              "app.log"
+            ],
+            "analyzedAt": "2026-11-24T09:42:30.000Z",
+            "errorCount": 1,
+            "warningCount": 0
+          }
+        },
+        "logs": [
+          {
+            "name": "app.log",
+            "content": "Error log",
+            "redactions": 0
+          }
+        ],
+        "redactionSummary": {
+          "detected": 0,
+          "redacted": 0,
+          "kept": 0,
+          "byCategory": {},
+          "placeholders": [],
+          "reportFields": 0
+        },
+        "sharedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "serverRedactions": 0
+    }
+  },
+  {
+    "name": "custom-patterns-mixed",
+    "input": {
+      "report": {
+        "version": 1,
+        "title": "Test",
+        "summary": "Summary",
+        "category": "runtime",
+        "errorMessage": "Error",
+        "stackTrace": "Stack",
+        "reproductionSteps": [
+          "Step 1"
+        ],
+        "expectedBehavior": "Expected",
+        "actualBehavior": "Actual",
+        "environment": {
+          "os": "Linux",
+          "runtime": "Node",
+          "browser": "",
+          "appVersion": "",
+          "deployment": "",
+          "dependencies": ""
+        },
+        "notes": "",
+        "includeLogs": true,
+        "includedSectionIds": [
+          "sec-1"
+        ],
+        "createdAt": "2026-11-24T09:42:30.000Z",
+        "updatedAt": "2026-11-24T09:42:30.000Z",
+        "source": {
+          "sectionNames": [
+            "app.log"
+          ],
+          "analyzedAt": "2026-11-24T09:42:30.000Z",
+          "errorCount": 1,
+          "warningCount": 0
+        }
+      },
+      "logs": [
+        {
+          "name": "app.log",
+          "content": "Error log",
+          "redactions": 1
+        }
+      ],
+      "redactionSummary": {
+        "detected": 1,
+        "redacted": 1,
+        "kept": 0,
+        "byCategory": {},
+        "placeholders": []
+      },
+      "customPatterns": [
+        {
+          "id": "custom-1",
+          "name": "Internal ticket",
+          "pattern": "DEV-[0-9]{4}",
+          "flags": "gi",
+          "enabled": true,
+          "createdAt": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "bad",
+          "name": "Internal ticket",
+          "pattern": "DEV-[0-9]{4}",
+          "flags": "z",
+          "enabled": true,
+          "createdAt": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "off",
+          "name": "Internal ticket",
+          "pattern": "DEV-[0-9]{4}",
+          "flags": "gi",
+          "enabled": false,
+          "createdAt": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "payload": {
+        "version": 1,
+        "report": {
+          "version": 1,
+          "title": "Test",
+          "summary": "Summary",
+          "category": "runtime",
+          "errorMessage": "Error",
+          "stackTrace": "Stack",
+          "reproductionSteps": [
+            "Step 1"
+          ],
+          "expectedBehavior": "Expected",
+          "actualBehavior": "Actual",
+          "environment": {
+            "os": "Linux",
+            "runtime": "Node",
+            "browser": "",
+            "appVersion": "",
+            "deployment": "",
+            "dependencies": ""
+          },
+          "notes": "",
+          "includeLogs": true,
+          "includedSectionIds": [
+            "sec-1"
+          ],
+          "createdAt": "2026-11-24T09:42:30.000Z",
+          "updatedAt": "2026-11-24T09:42:30.000Z",
+          "source": {
+            "sectionNames": [
+              "app.log"
+            ],
+            "analyzedAt": "2026-11-24T09:42:30.000Z",
+            "errorCount": 1,
+            "warningCount": 0
+          }
+        },
+        "logs": [
+          {
+            "name": "app.log",
+            "content": "Error log",
+            "redactions": 0
+          }
+        ],
+        "redactionSummary": {
+          "detected": 0,
+          "redacted": 0,
+          "kept": 0,
+          "byCategory": {},
+          "placeholders": [],
+          "reportFields": 0
+        },
+        "sharedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "serverRedactions": 0
+    }
+  },
+  {
+    "name": "control-characters",
+    "input": {
+      "report": {
+        "version": 1,
+        "title": "Title\u0000with\u0007controls",
+        "summary": "Summary",
+        "category": "runtime",
+        "errorMessage": "Error",
+        "stackTrace": "Stack",
+        "reproductionSteps": [
+          "Step 1"
+        ],
+        "expectedBehavior": "Expected",
+        "actualBehavior": "Actual",
+        "environment": {
+          "os": "Linux",
+          "runtime": "Node",
+          "browser": "",
+          "appVersion": "",
+          "deployment": "",
+          "dependencies": ""
+        },
+        "notes": "bidi‮override",
+        "includeLogs": true,
+        "includedSectionIds": [
+          "sec-1"
+        ],
+        "createdAt": "2026-11-24T09:42:30.000Z",
+        "updatedAt": "2026-11-24T09:42:30.000Z",
+        "source": {
+          "sectionNames": [
+            "app.log"
+          ],
+          "analyzedAt": "2026-11-24T09:42:30.000Z",
+          "errorCount": 1,
+          "warningCount": 0
+        }
+      },
+      "logs": [
+        {
+          "name": "log\u0000name",
+          "content": "content\u0001⁦here",
+          "redactions": 0
+        }
+      ],
+      "redactionSummary": {
+        "detected": 1,
+        "redacted": 1,
+        "kept": 0,
+        "byCategory": {},
+        "placeholders": []
+      },
+      "customPatterns": []
+    },
+    "expected": {
+      "payload": {
+        "version": 1,
+        "report": {
+          "version": 1,
+          "title": "Titlewithcontrols",
+          "summary": "Summary",
+          "category": "runtime",
+          "errorMessage": "Error",
+          "stackTrace": "Stack",
+          "reproductionSteps": [
+            "Step 1"
+          ],
+          "expectedBehavior": "Expected",
+          "actualBehavior": "Actual",
+          "environment": {
+            "os": "Linux",
+            "runtime": "Node",
+            "browser": "",
+            "appVersion": "",
+            "deployment": "",
+            "dependencies": ""
+          },
+          "notes": "bidioverride",
+          "includeLogs": true,
+          "includedSectionIds": [
+            "sec-1"
+          ],
+          "createdAt": "2026-11-24T09:42:30.000Z",
+          "updatedAt": "2026-11-24T09:42:30.000Z",
+          "source": {
+            "sectionNames": [
+              "app.log"
+            ],
+            "analyzedAt": "2026-11-24T09:42:30.000Z",
+            "errorCount": 1,
+            "warningCount": 0
+          }
+        },
+        "logs": [
+          {
+            "name": "logname",
+            "content": "contenthere",
+            "redactions": 0
+          }
+        ],
+        "redactionSummary": {
+          "detected": 0,
+          "redacted": 0,
+          "kept": 0,
+          "byCategory": {},
+          "placeholders": [],
+          "reportFields": 0
+        },
+        "sharedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "serverRedactions": 0
+    }
+  },
+  {
+    "name": "logs-excluded",
+    "input": {
+      "report": {
+        "version": 1,
+        "title": "Test",
+        "summary": "Summary",
+        "category": "runtime",
+        "errorMessage": "Error",
+        "stackTrace": "Stack",
+        "reproductionSteps": [
+          "Step 1"
+        ],
+        "expectedBehavior": "Expected",
+        "actualBehavior": "Actual",
+        "environment": {
+          "os": "Linux",
+          "runtime": "Node",
+          "browser": "",
+          "appVersion": "",
+          "deployment": "",
+          "dependencies": ""
+        },
+        "notes": "",
+        "includeLogs": false,
+        "includedSectionIds": [
+          "sec-1"
+        ],
+        "createdAt": "2026-11-24T09:42:30.000Z",
+        "updatedAt": "2026-11-24T09:42:30.000Z",
+        "source": {
+          "sectionNames": [
+            "app.log"
+          ],
+          "analyzedAt": "2026-11-24T09:42:30.000Z",
+          "errorCount": 1,
+          "warningCount": 0
+        }
+      },
+      "logs": [
+        {
+          "name": "app.log",
+          "content": "Error log",
+          "redactions": 1
+        }
+      ],
+      "redactionSummary": {
+        "detected": 1,
+        "redacted": 1,
+        "kept": 0,
+        "byCategory": {},
+        "placeholders": []
+      },
+      "customPatterns": []
+    },
+    "expected": {
+      "payload": {
+        "version": 1,
+        "report": {
+          "version": 1,
+          "title": "Test",
+          "summary": "Summary",
+          "category": "runtime",
+          "errorMessage": "Error",
+          "stackTrace": "Stack",
+          "reproductionSteps": [
+            "Step 1"
+          ],
+          "expectedBehavior": "Expected",
+          "actualBehavior": "Actual",
+          "environment": {
+            "os": "Linux",
+            "runtime": "Node",
+            "browser": "",
+            "appVersion": "",
+            "deployment": "",
+            "dependencies": ""
+          },
+          "notes": "",
+          "includeLogs": false,
+          "includedSectionIds": [],
+          "createdAt": "2026-11-24T09:42:30.000Z",
+          "updatedAt": "2026-11-24T09:42:30.000Z",
+          "source": {
+            "sectionNames": [
+              "app.log"
+            ],
+            "analyzedAt": "2026-11-24T09:42:30.000Z",
+            "errorCount": 1,
+            "warningCount": 0
+          }
+        },
+        "logs": [],
+        "redactionSummary": {
+          "detected": 0,
+          "redacted": 0,
+          "kept": 0,
+          "byCategory": {},
+          "placeholders": [],
+          "reportFields": 0
+        },
+        "sharedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "serverRedactions": 0
+    }
+  },
+  {
+    "name": "report-fields-contain-secrets",
+    "input": {
+      "report": {
+        "version": 1,
+        "title": "token ghp_abcdefghijklmnopqrstuvwxyz0123456789",
+        "summary": "user@example.com and AKIAIOSFODNN7EXAMPLE",
+        "category": "runtime",
+        "errorMessage": "Error",
+        "stackTrace": "Stack",
+        "reproductionSteps": [
+          "Step 1"
+        ],
+        "expectedBehavior": "Expected",
+        "actualBehavior": "Actual",
+        "environment": {
+          "os": "Linux",
+          "runtime": "Node",
+          "browser": "",
+          "appVersion": "",
+          "deployment": "",
+          "dependencies": ""
+        },
+        "notes": "password = \"hunter2\"",
+        "includeLogs": true,
+        "includedSectionIds": [
+          "sec-1"
+        ],
+        "createdAt": "2026-11-24T09:42:30.000Z",
+        "updatedAt": "2026-11-24T09:42:30.000Z",
+        "source": {
+          "sectionNames": [
+            "app.log"
+          ],
+          "analyzedAt": "2026-11-24T09:42:30.000Z",
+          "errorCount": 1,
+          "warningCount": 0
+        }
+      },
+      "logs": [
+        {
+          "name": "secret.log",
+          "content": "Authorization: Bearer abcdefghijklmnop\npostgres://app:SupabaseDevPass123@db:5432/x",
+          "redactions": 0
+        }
+      ],
+      "redactionSummary": {
+        "detected": 1,
+        "redacted": 1,
+        "kept": 0,
+        "byCategory": {},
+        "placeholders": []
+      },
+      "customPatterns": []
+    },
+    "expected": {
+      "payload": {
+        "version": 1,
+        "report": {
+          "version": 1,
+          "title": "token [REDACTED:GITHUB_TOKEN]",
+          "summary": "[REDACTED:EMAIL] and [REDACTED:AWS_ACCESS_KEY]",
+          "category": "runtime",
+          "errorMessage": "Error",
+          "stackTrace": "Stack",
+          "reproductionSteps": [
+            "Step 1"
+          ],
+          "expectedBehavior": "Expected",
+          "actualBehavior": "Actual",
+          "environment": {
+            "os": "Linux",
+            "runtime": "Node",
+            "browser": "",
+            "appVersion": "",
+            "deployment": "",
+            "dependencies": ""
+          },
+          "notes": "password = \"[REDACTED:PASSWORD]\"",
+          "includeLogs": true,
+          "includedSectionIds": [
+            "sec-1"
+          ],
+          "createdAt": "2026-11-24T09:42:30.000Z",
+          "updatedAt": "2026-11-24T09:42:30.000Z",
+          "source": {
+            "sectionNames": [
+              "app.log"
+            ],
+            "analyzedAt": "2026-11-24T09:42:30.000Z",
+            "errorCount": 1,
+            "warningCount": 0
+          }
+        },
+        "logs": [
+          {
+            "name": "secret.log",
+            "content": "Authorization: Bearer [REDACTED:BEARER_TOKEN]\npostgres://app:[REDACTED:DB_PASSWORD]@db:5432/x",
+            "redactions": 2
+          }
+        ],
+        "redactionSummary": {
+          "detected": 6,
+          "redacted": 6,
+          "kept": 0,
+          "byCategory": {
+            "token": 1,
+            "connection": 1
+          },
+          "placeholders": [
+            {
+              "placeholder": "[REDACTED:AWS_ACCESS_KEY]",
+              "count": 1
+            },
+            {
+              "placeholder": "[REDACTED:BEARER_TOKEN]",
+              "count": 1
+            },
+            {
+              "placeholder": "[REDACTED:DB_PASSWORD]",
+              "count": 1
+            },
+            {
+              "placeholder": "[REDACTED:EMAIL]",
+              "count": 1
+            },
+            {
+              "placeholder": "[REDACTED:GITHUB_TOKEN]",
+              "count": 1
+            },
+            {
+              "placeholder": "[REDACTED:PASSWORD]",
+              "count": 1
+            }
+          ],
+          "reportFields": 4
+        },
+        "sharedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "serverRedactions": 6
+    }
+  },
+  {
+    "name": "unicode-logs",
+    "input": {
+      "report": {
+        "version": 1,
+        "title": "Test",
+        "summary": "Summary",
+        "category": "runtime",
+        "errorMessage": "Error",
+        "stackTrace": "Stack",
+        "reproductionSteps": [
+          "Step 1"
+        ],
+        "expectedBehavior": "Expected",
+        "actualBehavior": "Actual",
+        "environment": {
+          "os": "Linux",
+          "runtime": "Node",
+          "browser": "",
+          "appVersion": "",
+          "deployment": "",
+          "dependencies": ""
+        },
+        "notes": "",
+        "includeLogs": true,
+        "includedSectionIds": [
+          "sec-1"
+        ],
+        "createdAt": "2026-11-24T09:42:30.000Z",
+        "updatedAt": "2026-11-24T09:42:30.000Z",
+        "source": {
+          "sectionNames": [
+            "app.log"
+          ],
+          "analyzedAt": "2026-11-24T09:42:30.000Z",
+          "errorCount": 1,
+          "warningCount": 0
+        }
+      },
+      "logs": [
+        {
+          "name": "unicode.log",
+          "content": "café 🔥 user@example.com\r\n-----BEGIN PRIVATE KEY-----\r\nMIIEvQ\r\n",
+          "redactions": 0
+        }
+      ],
+      "redactionSummary": {
+        "detected": 1,
+        "redacted": 1,
+        "kept": 0,
+        "byCategory": {},
+        "placeholders": []
+      },
+      "customPatterns": []
+    },
+    "expected": {
+      "payload": {
+        "version": 1,
+        "report": {
+          "version": 1,
+          "title": "Test",
+          "summary": "Summary",
+          "category": "runtime",
+          "errorMessage": "Error",
+          "stackTrace": "Stack",
+          "reproductionSteps": [
+            "Step 1"
+          ],
+          "expectedBehavior": "Expected",
+          "actualBehavior": "Actual",
+          "environment": {
+            "os": "Linux",
+            "runtime": "Node",
+            "browser": "",
+            "appVersion": "",
+            "deployment": "",
+            "dependencies": ""
+          },
+          "notes": "",
+          "includeLogs": true,
+          "includedSectionIds": [
+            "sec-1"
+          ],
+          "createdAt": "2026-11-24T09:42:30.000Z",
+          "updatedAt": "2026-11-24T09:42:30.000Z",
+          "source": {
+            "sectionNames": [
+              "app.log"
+            ],
+            "analyzedAt": "2026-11-24T09:42:30.000Z",
+            "errorCount": 1,
+            "warningCount": 0
+          }
+        },
+        "logs": [
+          {
+            "name": "unicode.log",
+            "content": "café 🔥 [REDACTED:EMAIL]\r\n[REDACTED:PRIVATE_KEY]",
+            "redactions": 2
+          }
+        ],
+        "redactionSummary": {
+          "detected": 2,
+          "redacted": 2,
+          "kept": 0,
+          "byCategory": {
+            "email": 1,
+            "private_key": 1
+          },
+          "placeholders": [
+            {
+              "placeholder": "[REDACTED:EMAIL]",
+              "count": 1
+            },
+            {
+              "placeholder": "[REDACTED:PRIVATE_KEY]",
+              "count": 1
+            }
+          ],
+          "reportFields": 0
+        },
+        "sharedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "serverRedactions": 2
+    }
+  }
+]
