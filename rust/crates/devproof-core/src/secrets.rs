@@ -10,6 +10,7 @@ use crate::matcher::Matcher;
 use crate::types::{
     LogSection, RedactionPreferences, SecretCategory, SecretMatch, SecretScanResult, SecretSeverity,
 };
+use indexmap::IndexMap;
 use std::collections::{BTreeMap, HashSet};
 use std::ops::Range;
 use std::sync::LazyLock;
@@ -758,7 +759,7 @@ pub fn scan_secrets(
 ) -> SecretScanResult {
     let mut candidates: Vec<SecretMatch> = Vec::new();
     let mut issues: Vec<String> = Vec::new();
-    let mut by_category: BTreeMap<String, usize> = BTreeMap::new();
+    let mut by_category: IndexMap<String, usize> = IndexMap::new();
 
     for section in sections {
         if section.content.is_empty() {

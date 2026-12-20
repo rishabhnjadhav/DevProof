@@ -204,6 +204,145 @@ pub fn now_iso8601() -> String {
     format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}.{millis:03}Z")
 }
 
+/// Howard Hinnant's days-from-civil algorithm.
+fn days_from_civil(year: i64, month: u32, day: u32) -> i64 {
+    let year = if month <= 2 { year - 1 } else { year };
+    let era = if year >= 0 { year } else { year - 399 } / 400;
+    let year_of_era = year - era * 400;
+    let month_prime = if month > 2 { month - 3 } else { month + 9 } as i64;
+    let day_of_year = (153 * month_prime + 2) / 5 + day as i64 - 1;
+    let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
+    era * 146_097 + day_of_era - 719_468
+}
+
+/// Parse the ISO date/date-time forms that DevProof generates.
+///
+/// Date-only values are UTC, like JavaScript. Date-times require `Z` or an
+/// explicit offset: JavaScript interprets an offset-less date-time in the
+/// host's local time zone, which a local-first core must not do. Anything not
+/// recognized is treated as invalid, and `formatDateTime` returns it
+/// unchanged (matching JavaScript for invalid dates).
+fn parse_iso_datetime(value: &str) -> Option<(i64, u32, u32, u32, u32)> {
+    let bytes = value.as_bytes();
+    if bytes.len() < 10 || bytes[4] != b'-' || bytes[7] != b'-' {
+        return None;
+    }
+    let year: i64 = value.get(0..4)?.parse().ok()?;
+    let month: u32 = value.get(5..7)?.parse().ok()?;
+    let day: u32 = value.get(8..10)?.parse().ok()?;
+    if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
+        return None;
+    }
+    let mut hour = 0u32;
+    let mut minute = 0u32;
+    let mut second = 0u32;
+    let mut offset_seconds: i64 = 0;
+    let rest = &value[10..];
+    if !rest.is_empty() {
+        let separator = rest.as_bytes()[0];
+        if separator != b'T' && separator != b't' && separator != b' ' {
+            return None;
+        }
+        let time_and_zone = &rest[1..];
+        let zone_start = time_and_zone
+            .find(['Z', 'z', '+', '-'])
+            .unwrap_or(time_and_zone.len());
+        let (time, zone) = time_and_zone.split_at(zone_start);
+        let mut parts = time.split(':');
+        hour = parts.next()?.parse().ok()?;
+        minute = parts.next()?.parse().ok()?;
+        if let Some(seconds) = parts.next() {
+            let seconds = seconds.split('.').next().unwrap_or(seconds);
+            second = seconds.parse().ok()?;
+        }
+        if parts.next().is_some() || hour > 23 || minute > 59 || second > 60 {
+            return None;
+        }
+        if !zone.is_empty() && !zone.eq_ignore_ascii_case("z") {
+            let sign = if zone.starts_with('-') { -1 } else { 1 };
+            let digits: String = zone[1..].chars().filter(|c| c.is_ascii_digit()).collect();
+            let (hours, minutes) = match digits.len() {
+                2 => (digits[0..2].parse::<i64>().ok()?, 0),
+                4 => (
+                    digits[0..2].parse::<i64>().ok()?,
+                    digits[2..4].parse::<i64>().ok()?,
+                ),
+                _ => return None,
+            };
+            offset_seconds = sign * (hours * 3_600 + minutes * 60);
+        } else if zone.is_empty() {
+            // No zone: JavaScript would use the host's local time.
+            return None;
+        }
+    }
+    let total_seconds = days_from_civil(year, month, day) * 86_400
+        + i64::from(hour) * 3_600
+        + i64::from(minute) * 60
+        + i64::from(second)
+        - offset_seconds;
+    let days = total_seconds.div_euclid(86_400);
+    let seconds_of_day = total_seconds.rem_euclid(86_400);
+    let (year, month, day) = civil_from_days(days);
+    Some((
+        year,
+        month,
+        day,
+        (seconds_of_day / 3_600) as u32,
+        ((seconds_of_day % 3_600) / 60) as u32,
+    ))
+}
+
+/// `formatDateTime` from `lib/utils.ts`.
+pub fn format_date_time(iso: &str) -> String {
+    match parse_iso_datetime(iso) {
+        Some((year, month, day, hour, minute)) => {
+            format!("{year:04}-{month:02}-{day:02} {hour:02}:{minute:02} UTC")
+        }
+        None => iso.to_string(),
+    }
+}
+
+/// `formatDate` from `lib/utils.ts`.
+pub fn format_date(iso: &str) -> String {
+    slice_utf16_lossy(&format_date_time(iso), 0, 10)
+}
+
+/// `slugify` from `lib/utils.ts`.
+pub fn slugify(value: &str, fallback: &str) -> String {
+    let lowered = value.to_lowercase();
+    let normalized = icu_normalizer::DecomposingNormalizer::new_nfkd().normalize(&lowered);
+    let filtered: String = normalized
+        .chars()
+        .filter(|character| {
+            character.is_ascii_alphanumeric()
+                || *character == '_'
+                || *character == '-'
+                || is_whitespace(*character)
+        })
+        .collect();
+    let trimmed = trim(&filtered);
+    let mut slug = String::new();
+    let mut separator = false;
+    for character in trimmed.chars() {
+        if is_whitespace(character) || character == '_' || character == '-' {
+            if !separator {
+                slug.push('-');
+                separator = true;
+            }
+        } else {
+            slug.push(character);
+            separator = false;
+        }
+    }
+    let slug = slug.trim_matches('-');
+    let slug = slice_utf16_lossy(slug, 0, 72);
+    if slug.is_empty() {
+        fallback.to_string()
+    } else {
+        slug
+    }
+}
+
 /// Howard Hinnant's civil-from-days algorithm.
 fn civil_from_days(days: i64) -> (i64, u32, u32) {
     let z = days + 719_468;
@@ -331,6 +470,31 @@ mod tests {
         assert_eq!(to_locale_string(999), "999");
         assert_eq!(to_locale_string(20_000), "20,000");
         assert_eq!(to_locale_string(1_234_567), "1,234,567");
+    }
+
+    #[test]
+    fn formats_dates_like_javascript_utc() {
+        assert_eq!(
+            format_date_time("2026-11-24T09:42:30.000Z"),
+            "2026-11-24 09:42 UTC"
+        );
+        assert_eq!(
+            format_date_time("2026-11-24T09:42:30+02:00"),
+            "2026-11-24 07:42 UTC"
+        );
+        assert_eq!(format_date_time("2026-11-24"), "2026-11-24 00:00 UTC");
+        assert_eq!(format_date_time("not a date"), "not a date");
+        assert_eq!(format_date_time(""), "");
+        assert_eq!(format_date("2026-11-24T09:42:30.000Z"), "2026-11-24");
+    }
+
+    #[test]
+    fn slugifies_like_javascript() {
+        assert_eq!(slugify("Hello World!", "fallback"), "hello-world");
+        assert_eq!(slugify("Café déjà vu", "fallback"), "cafe-deja-vu");
+        assert_eq!(slugify("--a__b  c--", "fallback"), "a-b-c");
+        assert_eq!(slugify("🔥🔥", "fallback"), "fallback");
+        assert_eq!(slugify(&"a".repeat(100), "fallback").len(), 72);
     }
 
     #[test]

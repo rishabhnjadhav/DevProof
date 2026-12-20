@@ -7,6 +7,7 @@
 //! omission of `undefined`. Nullable properties (`field: T | null`) stay
 //! `Option<T>` without the skip attribute, matching `null`.
 
+use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -419,7 +420,7 @@ pub struct SecretScanResult {
     pub matches: Vec<SecretMatch>,
     pub by_section: BTreeMap<String, Vec<SecretMatch>>,
     pub total: usize,
-    pub by_category: BTreeMap<String, usize>,
+    pub by_category: IndexMap<String, usize>,
     pub issues: Vec<String>,
 }
 
@@ -445,7 +446,7 @@ pub struct RedactionSummary {
     pub detected: usize,
     pub redacted: usize,
     pub kept: usize,
-    pub by_category: BTreeMap<String, usize>,
+    pub by_category: IndexMap<String, usize>,
     pub placeholders: Vec<PlaceholderCount>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub report_fields: Option<usize>,

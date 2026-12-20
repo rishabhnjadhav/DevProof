@@ -10,9 +10,9 @@ use crate::types::{
     AppSettings, BugCategory, CustomPattern, EnvironmentDetails, FilePreferences,
     RedactionPreferences, RedactionSummary, ReportDraft, ReportSource, SharedLog, ThemePreference,
 };
+use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-use std::collections::BTreeMap;
 
 /// One validation failure, mirroring a Zod issue's path and message.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -822,12 +822,12 @@ fn parse_number_record(
     path: &[String],
     key_max: usize,
     issues: &mut Vec<ValidationIssue>,
-) -> BTreeMap<String, usize> {
+) -> IndexMap<String, usize> {
     let object = validate_object(value, path, issues);
     let Some(object) = object else {
-        return BTreeMap::new();
+        return IndexMap::new();
     };
-    let mut output = BTreeMap::new();
+    let mut output = IndexMap::new();
     for (key, entry) in object {
         if js::utf16_len(key) > key_max {
             issues.push(ValidationIssue::new(

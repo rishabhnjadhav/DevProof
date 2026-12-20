@@ -8,6 +8,7 @@ use crate::js;
 use crate::types::{
     LogSection, RedactionDecision, RedactionResult, RedactionSummary, SanitizedSection, SecretMatch,
 };
+use indexmap::IndexMap;
 use std::collections::{BTreeMap, HashMap};
 
 /// Output of redacting one string.
@@ -105,7 +106,7 @@ pub fn redact_sections(
     }
 
     let mut sanitized_sections: Vec<SanitizedSection> = Vec::new();
-    let mut by_category: BTreeMap<String, usize> = BTreeMap::new();
+    let mut by_category: IndexMap<String, usize> = IndexMap::new();
     let mut placeholder_counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut redacted = 0;
 
