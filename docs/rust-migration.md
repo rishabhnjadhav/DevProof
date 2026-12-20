@@ -1,6 +1,6 @@
 # DevProof Rust migration
 
-Status: Phase 5 complete.
+Status: Phase 6 complete (final planned phase).
 Branch: `rust-rewrite` (never `main`).
 
 ## 1. Repository audit
@@ -631,3 +631,139 @@ cargo fmt --check   clean
 Ready. Report, export, share and store ports are differential-tested, and the
 opt-in server path was exercised end to end with the Rust addon confirmed
 loaded. The TypeScript implementation remains the production default.
+
+## 14. Phase 6 result
+
+Final planned phase. No further migration phases are planned.
+
+### Browser WASM
+
+- `rust/crates/devproof-wasm` exposes the pure core through `wasm-bindgen`:
+  analysis, secret scan, redaction, report draft, all three exports, share
+  validation/sanitization, settings normalization and custom-pattern helpers.
+- The SQLite store is gated behind the `store` Cargo feature and is excluded
+  from the WASM build (`devproof-core --no-default-features`).
+- WASM functions never read the clock: callers pass timestamps, which also
+  avoids `SystemTime` on `wasm32-unknown-unknown`.
+- Bundle size, measured:
+  - default release + wasm-bindgen: **4.1 MB** wasm, 19 KB JS glue;
+  - `lto=true`, `opt-level="z"`, `codegen-units=1`, `strip=true`: **3.0 MB**.
+  - ICU4X collation/normalization data dominates. `wasm-opt` was not
+    available in this environment; CI can add it.
+- Parity: `scripts/wasm-smoke.mjs` replayed the corpora through the WASM
+  module: **212 complete-output comparisons passed** (58 analysis, 18 secret
+  scans, 64 share validations, 15 settings, 15 exports x 3 formats, 12 share
+  sanitizations).
+- Browser integration is deliberately not enabled. The workspace calls
+  analysis synchronously inside event handlers and `useMemo`; wiring WASM
+  needs async initialization across the client. TypeScript remains the
+  browser path, so this is a library build, not a shipped client feature.
+
+### CI
+
+`.github/workflows/ci.yml` adds three jobs: Node (clean `npm ci`, tests,
+typecheck, production build, `npm audit`), native Rust (tests, clippy,
+fmt, RustSec audit), and WASM (build, wasm-bindgen, corpus replay).
+
+The workflow was authored and every command it runs was executed locally.
+The GitHub-hosted runner itself cannot be executed from this environment, so
+the workflow's green status on GitHub is not claimed.
+
+### Frontend
+
+Preserved the DevProof identity and made a targeted pass:
+
+- Raised the typography floor: no text below 10px remains (18 TSX files),
+  with content labels moving from 8-10px to 10-12px.
+- Added `aria-current="page"` to active desktop and mobile navigation.
+- Skeletons are now `role="status"` with screen-reader loading text.
+- Empty states use a readable base/sm scale.
+- The shared report page no longer claims "Edit this report" when it only
+  opens the workspace, and the unused `delete_token` query handling was
+  removed.
+- Focus-visible styling was already present globally and was kept.
+
+Verified by typecheck, production build and server-side rendering of `/`,
+`/workspace`, `/report`, `/settings` and `/r/[id]` (all HTTP 200). No visual
+regression suite exists.
+
+### Security audit
+
+Fixed:
+
+- Added a production Content-Security-Policy (Next requires inline scripts and
+  styles, so `'unsafe-inline'` remains for those two directives).
+- Added HSTS, Cross-Origin-Resource-Policy, `X-DNS-Prefetch-Control` and
+  `X-Permitted-Cross-Domain-Policies`.
+- Removed dead `delete_token` query-string handling from the shared report
+  page (tokens should not travel in URLs).
+- Added RustSec and npm audit steps to CI.
+
+Verified, not weakened:
+
+- Secret detection/redaction and server re-sanitization still pass all
+  differential corpora; stored payloads were asserted not to contain input
+  secrets.
+- HTML export escaping and its `default-src 'none'` CSP are byte-identical to
+  TypeScript.
+- SQLite uses prepared statements, hashed delete tokens and timing-safe
+  comparison; cross-implementation read/delete works both ways.
+- API validation, 700 KB request cap and rate limiting are unchanged.
+- Native addon loading uses an explicit deployment path (`process.dlopen`);
+  WASM loading is build-time, not user input.
+
+Unresolved:
+
+- Rate limiting remains per-process memory and trusts `X-Forwarded-For`.
+  This is deployment-dependent; changing the default would alter behaviour,
+  so it is documented instead of silently changed.
+- CSP still needs `'unsafe-inline'` for Next's inline bootstrap and theme
+  script until a nonce-based setup is implemented.
+- `better-sqlite3` install scripts are blocked by this npm policy; runtime
+  prebuilds work.
+- The native addon path is a trust boundary: whoever controls that environment
+  variable controls the process.
+
+### Native / WASM / TypeScript parity
+
+Native Rust: all corpora pass. WASM: 212 complete-output comparisons pass.
+TypeScript: all recorded corpora are produced by it and the Vitest suite
+passes. Behaviour is aligned across all three for the covered surfaces.
+
+### Production rollout
+
+- Flag off (default): API smoke 25/25, all pages HTTP 200.
+- Flag on with a missing addon: falls back to TypeScript, logs the reason,
+  API smoke 25/25.
+- Flag on with the built addon: log confirms `DevProof Rust core loaded`,
+  API smoke 25/25.
+
+### TypeScript modules retained
+
+All of them. No TypeScript module was removed. The retirement criteria
+(production WASM integration, verified browser fallback, clean builds) are not
+all met: browser WASM is not wired in, and the server Rust path is opt-in. The
+TypeScript implementation remains the production default and fallback.
+
+### Quality checks
+
+```
+npm ci              0 vulnerabilities
+npm test            37 passed (13 files)
+npm run typecheck   clean
+npm run build       success
+cargo test          86 passed
+cargo clippy        clean with -D warnings
+cargo fmt --check   clean
+WASM parity         212 comparisons passed
+API smoke           25/25 in all three rollout states
+```
+
+### Release readiness
+
+DevProof is **not fully migrated**, and that is intentional. The Rust core is
+verified natively and in WASM, the server path is opt-in and tested, and the
+TypeScript fallback is intact. Before calling it Rust-powered in production,
+the remaining work is: async WASM initialization in the browser with a feature
+flag, a nonce-based CSP, a visual regression pass, and a decision about the
+rate-limit trust model.

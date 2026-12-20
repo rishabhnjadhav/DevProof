@@ -181,6 +181,32 @@ DEVPROOF_DATA_DIR=/tmp/devproof-data DEVPROOF_RUST_CORE=1 \
 node scripts/api-smoke.mjs http://127.0.0.1:3100
 ```
 
+## Browser WASM
+
+`crates/devproof-wasm` exposes the pure core through `wasm-bindgen`. The SQLite
+store is native-only (`store` Cargo feature, default on); WASM builds use
+`--no-default-features`. WASM functions take timestamps from the caller instead
+of reading the clock.
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo build --manifest-path rust/Cargo.toml -p devproof-wasm \
+  --target wasm32-unknown-unknown --release \
+  --config 'profile.release.lto=true' \
+  --config 'profile.release.opt-level="z"' \
+  --config 'profile.release.codegen-units=1'
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+wasm-bindgen --target nodejs --out-dir /tmp/devproof-wasm \
+  rust/target/wasm32-unknown-unknown/release/devproof_wasm.wasm
+node scripts/wasm-smoke.mjs /tmp/devproof-wasm/devproof_wasm.js
+```
+
+Measured size: 4.1 MB wasm + 19 KB glue for the default release, 3.0 MB with
+the size profile above. ICU4X collation/normalization data dominates. The
+module is not wired into the Next client yet: the workspace analysis calls are
+synchronous and browser integration needs async initialization. TypeScript
+remains the browser path.
+
 ## Performance policy
 
 No module is ported just to increase the Rust line count. Each candidate is
