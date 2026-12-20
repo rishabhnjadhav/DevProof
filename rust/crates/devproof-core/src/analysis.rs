@@ -2,9 +2,9 @@
 //!
 //! The TypeScript implementation is the behavioural reference. Every rule,
 //! cap, ordering decision and note string is preserved. Regex matching uses
-//! `regress` (an ECMAScript-syntax engine) so JavaScript semantics such as
-//! ASCII `\d`/`\w`, Unicode `\s`, lookahead and backreferences behave the same
-//! way.
+//! the hybrid backend in [`crate::matcher`]: Rust `regex` for patterns whose
+//! ECMAScript semantics can be translated exactly, and `regress` for the two
+//! patterns that need backreferences or UTF-16-counted bounded repetition.
 //!
 //! Deliberate limits of the port:
 //! - JavaScript strings are UTF-16. Lengths, hashes, columns and truncation are
@@ -14,25 +14,14 @@
 //!   Rust port pins ICU4X root collation (see `js::locale_compare`).
 
 use crate::js;
+use crate::matcher::{MatchInfo, Matcher};
 use crate::types::{
     AnalysisResult, ErrorFinding, FileReference, FileReferenceSource, FindingLevel, LevelCounts,
     LogLevel, LogSection, RelatedEntry, RelatedRelation, RepeatedGroup, RepeatedOccurrence,
     SectionAnalysis, StackFrame, StackLanguage, TimestampFinding, TimestampFormat, WarningFinding,
 };
-use regress::{Match, Regex};
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
-
-/// `regress::Regex` exposes `find`, not `is_match`.
-trait RegexExt {
-    fn is_match(&self, text: &str) -> bool;
-}
-
-impl RegexExt for Regex {
-    fn is_match(&self, text: &str) -> bool {
-        self.find(text).is_some()
-    }
-}
 
 /// Analysis limits from `LIMITS` in `lib/constants.ts`.
 pub const ANALYSIS_MAX_LINES: usize = 20_000;
@@ -50,187 +39,182 @@ const MAX_STACK_AFTER: usize = 240;
 const MAX_STACK_CHARS: usize = 20_000;
 const MAX_RELATED_ERRORS: usize = 80;
 
-static LEVEL_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::with_flags(
-        r"(?:^|[\s[\](){}:;,!-])(FATAL|CRITICAL|ERROR|ERR|WARN|WARNING|INFO|NOTICE|DEBUG|TRACE)(?=$|[\s\](){}:;,!-])",
-        "i",
+static LEVEL_RE: LazyLock<Matcher> = LazyLock::new(|| {
+    Matcher::rust(
+        r"(?:^|[\s[\](){}:;,!-])(FATAL|CRITICAL|ERROR|ERR|WARN|WARNING|INFO|NOTICE|DEBUG|TRACE)(?:$|[\s\](){}:;,!-])",
+        true,
     )
-    .expect("level pattern is valid")
 });
 
-static EXCEPTION_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+static EXCEPTION_RE: LazyLock<Matcher> = LazyLock::new(|| {
+    Matcher::rust(
         r"\b((?:[a-z_][\w$]*\.)*[A-Z][\w$]*(?:Exception|Error)|(?:[a-z_][\w$]*\.)+[A-Z][\w$]*(?:Exception|Error))\b",
+        false,
     )
-    .expect("exception pattern is valid")
 });
 
-static BARE_ERROR_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\bError\b(?=\s*[:[])").expect("bare error pattern is valid"));
+// The TypeScript pattern is `\bError\b(?=\s*[:[])`. Only match existence is
+// used, so the lookahead is translated to a consuming suffix with the same
+// truth value.
+static BARE_ERROR_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"\bError\b\s*[:[]", false));
 
-static PANIC_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\bpanic:").expect("panic pattern is valid"));
+static PANIC_RE: LazyLock<Matcher> = LazyLock::new(|| Matcher::rust(r"\bpanic:", false));
 
-static ERROR_MARKER_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::with_flags(
+static ERROR_MARKER_RE: LazyLock<Matcher> = LazyLock::new(|| {
+    Matcher::rust(
         r"(?:^|[\s:[])(?:Uncaught|Unhandled|Caused by:|panic:|fatal error|segmentation fault|core dumped|npm ERR!|BUILD FAILED|BUILD ERROR|FAILED\b|FAIL\b|Traceback \(most recent call last\):)",
-        "i",
+        true,
     )
-    .expect("error marker pattern is valid")
 });
 
-static HTTP_ERROR_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::with_flags(
+static HTTP_ERROR_RE: LazyLock<Matcher> = LazyLock::new(|| {
+    Matcher::rust(
         r"\b(?:HTTP/\d(?:\.\d)?\s+|status(?:Code)?\s*[:=]?\s*|response\s+)(5\d{2})\b|\b(?:500|501|502|503|504|507|508)\s+(?:Internal Server Error|Not Implemented|Bad Gateway|Service Unavailable|Gateway Timeout|Insufficient Storage|Loop Detected)\b",
-        "i",
+        true,
     )
-    .expect("HTTP error pattern is valid")
 });
 
-static STACK_HEADER_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+static STACK_HEADER_RE: LazyLock<Matcher> = LazyLock::new(|| {
+    Matcher::rust(
         r"^\s*(?:Traceback \(most recent call last\):|Caused by:|Uncaught|Unhandled|Suppressed:|The above exception|\.\.\.\s+\d+\s+more)",
+        false,
     )
-    .expect("stack header pattern is valid")
 });
 
-static PYTHON_FILE_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"^\s*File\s+"([^"]+)",\s+line\s+(\d+)(?:,\s+in\s+(.+?))?\s*$"#)
-        .expect("python frame pattern is valid")
+static PYTHON_FILE_RE: LazyLock<Matcher> = LazyLock::new(|| {
+    Matcher::rust(
+        r#"^\s*File\s+"([^"]+)",\s+line\s+(\d+)(?:,\s+in\s+(.+?))?\s*$"#,
+        false,
+    )
 });
 
-static JS_FRAME_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^\s*at\s+(?:(?:async\s+)?(.+?)\s+\((.*?)\)|(.+?))\s*$")
-        .expect("javascript frame pattern is valid")
+static JS_FRAME_RE: LazyLock<Matcher> = LazyLock::new(|| {
+    Matcher::rust(
+        r"^\s*at\s+(?:(?:async\s+)?(.+?)\s+\((.*?)\)|(.+?))\s*$",
+        false,
+    )
 });
 
-static JAVA_FRAME_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^\s*at\s+([\w.$<>]+)\(([^():]+)(?::(\d+))?\)\s*$")
-        .expect("java frame pattern is valid")
+static JAVA_FRAME_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"^\s*at\s+([\w.$<>]+)\(([^():]+)(?::(\d+))?\)\s*$", false));
+
+static DOTNET_FRAME_RE: LazyLock<Matcher> = LazyLock::new(|| {
+    Matcher::rust(
+        r"^\s*at\s+([\w.<>+`]+)\(([^)]*)\)(?:\s+in\s+(.+?):line\s+(\d+))?\s*$",
+        false,
+    )
 });
 
-static DOTNET_FRAME_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^\s*at\s+([\w.<>+`]+)\(([^)]*)\)(?:\s+in\s+(.+?):line\s+(\d+))?\s*$")
-        .expect("dotnet frame pattern is valid")
+static GO_FRAME_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"^\s+([\w./\\-]+\.go):(\d+)(?:\s+\+0x[0-9a-f]+)?\s*$", true));
+
+static RUBY_FRAME_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"^\s*(.+?):(\d+):in\s+[`'](.+)'\s*$", false));
+
+static GENERIC_FRAME_RE: LazyLock<Matcher> = LazyLock::new(|| {
+    Matcher::rust(
+        r"^\s*(?:at\s+)?([\w./\\-]+\.[A-Za-z][A-Za-z0-9]{0,11}):(\d+)(?::(\d+))?\s*$",
+        false,
+    )
 });
 
-static GO_FRAME_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::with_flags(r"^\s+([\w./\\-]+\.go):(\d+)(?:\s+\+0x[0-9a-f]+)?\s*$", "i")
-        .expect("go frame pattern is valid")
+static LOCATION_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"^(.+):(\d+):(\d+)$", false));
+
+static SIMPLE_LOCATION_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"^([^()]+):(\d+):(\d+)$", false));
+
+static TRACEBACK_ONLY_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"^\s*Traceback \(most recent call last\):\s*$", false));
+
+static COLON_WITH_CONTENT_RE: LazyLock<Matcher> = LazyLock::new(|| Matcher::rust(r":\s*\S", false));
+
+static INDENTED_CONTINUATION_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"^\s{2,}\S", false));
+
+/// `^\s*at\s+` without running a regex.
+fn starts_with_at(line: &str) -> bool {
+    let rest = js::trim_start(line);
+    rest.strip_prefix("at")
+        .and_then(|tail| tail.chars().next())
+        .is_some_and(js::is_whitespace)
+}
+
+/// `^\s{2,}` without running a regex.
+fn starts_with_two_whitespace(line: &str) -> bool {
+    let mut characters = line.chars();
+    matches!(
+        (characters.next(), characters.next()),
+        (Some(first), Some(second)) if js::is_whitespace(first) && js::is_whitespace(second)
+    )
+}
+
+static ASYNC_PREFIX_RE: LazyLock<Matcher> = LazyLock::new(|| Matcher::rust(r"^async\s+", false));
+
+static DOTNET_MEMBER_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"\.[A-Za-z]{2,}\([^)]*\)", false));
+
+static FILE_URL_PREFIX_RE: LazyLock<Matcher> = LazyLock::new(|| Matcher::rust(r"^file://", false));
+
+static WARNING_WORD_RE: LazyLock<Matcher> = LazyLock::new(|| Matcher::rust(r"\bwarning\b", true));
+
+static TRAILING_WHITESPACE_RE: LazyLock<Matcher> = LazyLock::new(|| Matcher::rust(r"\s+$", false));
+
+static CLEAN_ISO_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"^\[?\d{4}-\d{2}-\d{2}[T ][^\s\]]+\]?\s*[-|:]?\s*", true));
+
+static CLEAN_SYSLOG_RE: LazyLock<Matcher> = LazyLock::new(|| {
+    Matcher::rust(
+        r"^\[?[A-Z][a-z]{2}\s{1,2}\d{1,2}\s\d{2}:\d{2}:\d{2}\]?\s*[-|:]?\s*",
+        false,
+    )
 });
 
-static RUBY_FRAME_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^\s*(.+?):(\d+):in\s+[`'](.+)'\s*$").expect("ruby frame pattern is valid")
+static CLEAN_TIME_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"^\[?\d{2}:\d{2}:\d{2}(?:[.,]\d+)?\]?\s*[-|:]?\s*", false));
+
+static CLEAN_DASH_RE: LazyLock<Matcher> = LazyLock::new(|| Matcher::rust(r"^[-–—:|]\s*", false));
+
+static CLEAN_BRACKETS_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"^(?:\[[^\]]{1,48}\]\s*){1,2}", false));
+
+static CLEAN_EXCEPTION_SEPARATOR_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"^\s*[:\-–—]\s*", false));
+
+static CAUSED_BY_RE: LazyLock<Matcher> = LazyLock::new(|| Matcher::rust(r"^Caused by:\s*", true));
+
+static QUOTES_RE: LazyLock<Matcher> = LazyLock::new(|| Matcher::rust(r#"^["'`]|["'`]$"#, false));
+
+static UUID_RE: LazyLock<Matcher> = LazyLock::new(|| {
+    Matcher::rust(
+        r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b",
+        false,
+    )
 });
 
-static GENERIC_FRAME_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^\s*(?:at\s+)?([\w./\\-]+\.[A-Za-z][A-Za-z0-9]{0,11}):(\d+)(?::(\d+))?\s*$")
-        .expect("generic frame pattern is valid")
-});
+static HEX_RE: LazyLock<Matcher> = LazyLock::new(|| Matcher::rust(r"\b0x[0-9a-f]+\b", false));
 
-static LOCATION_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^(.+):(\d+):(\d+)$").expect("location pattern is valid"));
+static NUMBER_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::rust(r"\b\d+(?:\.\d+)?(?:ms|s|m|h|kb|mb|gb)?\b", false));
 
-static SIMPLE_LOCATION_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^([^()]+):(\d+):(\d+)$").expect("simple location pattern is valid")
-});
+static QUOTED_STRING_RE: LazyLock<Matcher> =
+    LazyLock::new(|| Matcher::ecma(r#"(['"`])(?:\\.|(?!\1).){0,200}\1"#, "g"));
 
-static TRACEBACK_ONLY_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^\s*Traceback \(most recent call last\):\s*$")
-        .expect("traceback header pattern is valid")
-});
-
-static COLON_WITH_CONTENT_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r":\s*\S").expect("colon pattern is valid"));
-
-static INDENTED_CONTINUATION_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^\s{2,}\S").expect("indentation pattern is valid"));
-
-static AT_PREFIX_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^\s*at\s+").expect("at pattern is valid"));
-
-static TWO_SPACES_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^\s{2,}").expect("indent pattern is valid"));
-
-static ASYNC_PREFIX_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^async\s+").expect("async pattern is valid"));
-
-static DOTNET_MEMBER_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\.[A-Za-z]{2,}\([^)]*\)").expect("dotnet member pattern is valid")
-});
-
-static FILE_URL_PREFIX_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^file://").expect("file url pattern is valid"));
-
-static WARNING_WORD_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::with_flags(r"\bwarning\b", "i").expect("warning pattern is valid"));
-
-static TRAILING_WHITESPACE_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\s+$").expect("trailing whitespace pattern is valid"));
-
-static CLEAN_ISO_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::with_flags(r"^\[?\d{4}-\d{2}-\d{2}[T ][^\s\]]+\]?\s*[-|:]?\s*", "i")
-        .expect("iso prefix pattern is valid")
-});
-
-static CLEAN_SYSLOG_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^\[?[A-Z][a-z]{2}\s{1,2}\d{1,2}\s\d{2}:\d{2}:\d{2}\]?\s*[-|:]?\s*")
-        .expect("syslog prefix pattern is valid")
-});
-
-static CLEAN_TIME_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^\[?\d{2}:\d{2}:\d{2}(?:[.,]\d+)?\]?\s*[-|:]?\s*")
-        .expect("time prefix pattern is valid")
-});
-
-static CLEAN_DASH_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[-–—:|]\s*").expect("dash prefix pattern is valid"));
-
-static CLEAN_BRACKETS_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(?:\[[^\]]{1,48}\]\s*){1,2}").expect("bracket prefix pattern is valid")
-});
-
-static CLEAN_EXCEPTION_SEPARATOR_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^\s*[:\-–—]\s*").expect("exception separator pattern is valid"));
-
-static CAUSED_BY_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::with_flags(r"^Caused by:\s*", "i").expect("caused-by pattern is valid")
-});
-
-static QUOTES_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#"^["'`]|["'`]$"#).expect("quote pattern is valid"));
-
-static UUID_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b")
-        .expect("uuid pattern is valid")
-});
-
-static HEX_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\b0x[0-9a-f]+\b").expect("hex pattern is valid"));
-
-static NUMBER_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\b\d+(?:\.\d+)?(?:ms|s|m|h|kb|mb|gb)?\b").expect("number pattern is valid")
-});
-
-static QUOTED_STRING_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"(['"`])(?:\\.|(?!\1).){0,200}\1"#).expect("quoted string pattern is valid")
-});
-
-static WHITESPACE_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\s+").expect("whitespace pattern is valid"));
+static WHITESPACE_RE: LazyLock<Matcher> = LazyLock::new(|| Matcher::rust(r"\s+", false));
 
 const FILE_EXTENSIONS: &str = "ts|tsx|js|jsx|mjs|cjs|py|pyi|java|kt|kts|cs|go|rb|rs|php|swift|c|cc|cpp|cxx|h|hpp|sql|json|jsonc|ya?ml|toml|ini|conf|env|log|txt|md|html|css|scss|sh|bash|zsh|ps1|bat|cmd|gradle|xml|proto|graphql|gql|vue|svelte|astro";
 
-static FILE_TEXT_RE: LazyLock<Regex> = LazyLock::new(|| {
+static FILE_TEXT_RE: LazyLock<Matcher> = LazyLock::new(|| {
     let pattern = format!(
         r#"(?:^|[\s("'`=])((?:(?:[A-Za-z]:[\\/]|\.{{1,2}}[\\/]|/)?(?:[\w.@+-]+[\\/])+[\w.@+-]+\.(?:{ext}))|(?:[\w.@+-]+\.(?:{ext})))(?::(\d+))?(?::(\d+))?"#,
         ext = FILE_EXTENSIONS
     );
-    Regex::new(&pattern).expect("file reference pattern is valid")
+    Matcher::rust(&pattern, false)
 });
 
 struct TimestampPattern {
-    regex: Regex,
+    regex: Matcher,
     format: TimestampFormat,
     group: Option<usize>,
 }
@@ -238,34 +222,33 @@ struct TimestampPattern {
 static TIMESTAMP_PATTERNS: LazyLock<Vec<TimestampPattern>> = LazyLock::new(|| {
     vec![
         TimestampPattern {
-            regex: Regex::new(
+            regex: Matcher::rust(
                 r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:[.,]\d{1,9})?(?:Z|[+-]\d{2}:?\d{2})?\b",
-            )
-            .expect("iso timestamp pattern is valid"),
+                false,
+            ),
             format: TimestampFormat::Iso,
             group: None,
         },
         TimestampPattern {
-            regex: Regex::new(r"\[(\d{4}-\d{2}-\d{2}[^\]]{0,40})\]")
-                .expect("bracketed timestamp pattern is valid"),
+            regex: Matcher::ecma(r"\[(\d{4}-\d{2}-\d{2}[^\]]{0,40})\]", ""),
             format: TimestampFormat::Bracketed,
             group: Some(1),
         },
         TimestampPattern {
-            regex: Regex::new(r"\b[A-Z][a-z]{2}\s{1,2}\d{1,2}\s\d{2}:\d{2}:\d{2}\b")
-                .expect("syslog timestamp pattern is valid"),
+            regex: Matcher::rust(r"\b[A-Z][a-z]{2}\s{1,2}\d{1,2}\s\d{2}:\d{2}:\d{2}\b", false),
             format: TimestampFormat::Syslog,
             group: None,
         },
         TimestampPattern {
-            regex: Regex::new(r"\b\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}:\d{2}(?:[.,]\d{1,6})?\b")
-                .expect("date-time timestamp pattern is valid"),
+            regex: Matcher::rust(
+                r"\b\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}:\d{2}(?:[.,]\d{1,6})?\b",
+                false,
+            ),
             format: TimestampFormat::DateTime,
             group: None,
         },
         TimestampPattern {
-            regex: Regex::new(r"\b\d{2}:\d{2}:\d{2}(?:[.,]\d{1,6})?\b")
-                .expect("time timestamp pattern is valid"),
+            regex: Matcher::rust(r"\b\d{2}:\d{2}:\d{2}(?:[.,]\d{1,6})?\b", false),
             format: TimestampFormat::Time,
             group: None,
         },
@@ -287,8 +270,8 @@ struct DetectedTimestamp {
     format: TimestampFormat,
 }
 
-fn group<'text>(matched: &Match, text: &'text str, index: usize) -> Option<&'text str> {
-    matched.group(index).map(|range| &text[range])
+fn group<'text>(matched: &MatchInfo<'text>, index: usize) -> Option<&'text str> {
+    matched.group(index)
 }
 
 fn level_map(value: &str) -> Option<LogLevel> {
@@ -307,7 +290,7 @@ fn detect_level(line: &str) -> LogLevel {
     let Some(matched) = LEVEL_RE.find(line) else {
         return LogLevel::Unknown;
     };
-    group(&matched, line, 1)
+    group(&matched, 1)
         .and_then(level_map)
         .unwrap_or(LogLevel::Unknown)
 }
@@ -319,8 +302,8 @@ fn detect_timestamp(line: &str) -> Option<DetectedTimestamp> {
             continue;
         };
         let value = match pattern.group {
-            Some(index) => group(&matched, line, index).map(str::to_string),
-            None => Some(matched.as_str(line).to_string()),
+            Some(index) => group(&matched, index).map(str::to_string),
+            None => Some(matched.as_str().to_string()),
         };
         let Some(value) = value else {
             continue;
@@ -336,6 +319,10 @@ fn detect_timestamp(line: &str) -> Option<DetectedTimestamp> {
                     format: pattern.format,
                 },
             ));
+            // Nothing can start before 0, and later patterns lose ties.
+            if matched.start() == 0 {
+                break;
+            }
         }
     }
     best.map(|(_, timestamp)| timestamp)
@@ -347,37 +334,38 @@ fn parse_frame(line: &str) -> Option<ParsedFrame> {
         return None;
     }
 
-    if let Some(matched) = PYTHON_FILE_RE.find(line) {
-        return Some(ParsedFrame {
-            file: group(&matched, line, 1).map(str::to_string),
-            line_number: group(&matched, line, 2).and_then(|value| value.parse().ok()),
-            function_name: group(&matched, line, 3)
-                .map(js::trim)
-                .filter(|value| !value.is_empty())
-                .map(str::to_string),
-            column: None,
-            language: StackLanguage::Python,
-        });
+    if line.contains("File \"") {
+        if let Some(matched) = PYTHON_FILE_RE.find(line) {
+            return Some(ParsedFrame {
+                file: group(&matched, 1).map(str::to_string),
+                line_number: group(&matched, 2).and_then(|value| value.parse().ok()),
+                function_name: group(&matched, 3)
+                    .map(js::trim)
+                    .filter(|value| !value.is_empty())
+                    .map(str::to_string),
+                column: None,
+                language: StackLanguage::Python,
+            });
+        }
     }
 
-    if AT_PREFIX_RE.is_match(line) {
+    let at_prefix = starts_with_at(line);
+    if at_prefix {
         if let Some(matched) = JS_FRAME_RE.find(line) {
-            let function_name = group(&matched, line, 1).map(js::trim);
-            let location = group(&matched, line, 2)
-                .or_else(|| group(&matched, line, 3))
+            let function_name = group(&matched, 1).map(js::trim);
+            let location = group(&matched, 2)
+                .or_else(|| group(&matched, 3))
                 .unwrap_or("");
-            let location = ASYNC_PREFIX_RE.replace(js::trim(location), "");
+            let location = ASYNC_PREFIX_RE.replace_first(js::trim(location), "");
             if let Some(location_match) = LOCATION_RE.find(&location) {
-                let file = group(&location_match, &location, 1).unwrap_or("");
+                let file = group(&location_match, 1).unwrap_or("");
                 if !js::contains_whitespace(file) {
                     return Some(ParsedFrame {
                         function_name: function_name
-                            .map(|value| ASYNC_PREFIX_RE.replace(value, "").to_string()),
-                        file: Some(FILE_URL_PREFIX_RE.replace(file, "").to_string()),
-                        line_number: group(&location_match, &location, 2)
-                            .and_then(|value| value.parse().ok()),
-                        column: group(&location_match, &location, 3)
-                            .and_then(|value| value.parse().ok()),
+                            .map(|value| ASYNC_PREFIX_RE.replace_first(value, "")),
+                        file: Some(FILE_URL_PREFIX_RE.replace_first(file, "")),
+                        line_number: group(&location_match, 2).and_then(|value| value.parse().ok()),
+                        column: group(&location_match, 3).and_then(|value| value.parse().ok()),
                         language: StackLanguage::Javascript,
                     });
                 }
@@ -385,14 +373,12 @@ fn parse_frame(line: &str) -> Option<ParsedFrame> {
             if let Some(function_name) = function_name.filter(|value| !value.is_empty()) {
                 if !location.is_empty() {
                     if let Some(simple) = SIMPLE_LOCATION_RE.find(&location) {
-                        let file = group(&simple, &location, 1).unwrap_or("");
+                        let file = group(&simple, 1).unwrap_or("");
                         return Some(ParsedFrame {
                             function_name: Some(function_name.to_string()),
-                            file: Some(FILE_URL_PREFIX_RE.replace(file, "").to_string()),
-                            line_number: group(&simple, &location, 2)
-                                .and_then(|value| value.parse().ok()),
-                            column: group(&simple, &location, 3)
-                                .and_then(|value| value.parse().ok()),
+                            file: Some(FILE_URL_PREFIX_RE.replace_first(file, "")),
+                            line_number: group(&simple, 2).and_then(|value| value.parse().ok()),
+                            column: group(&simple, 3).and_then(|value| value.parse().ok()),
                             language: StackLanguage::Javascript,
                         });
                     }
@@ -402,21 +388,21 @@ fn parse_frame(line: &str) -> Option<ParsedFrame> {
 
         if let Some(matched) = JAVA_FRAME_RE.find(line) {
             return Some(ParsedFrame {
-                function_name: group(&matched, line, 1).map(str::to_string),
-                file: group(&matched, line, 2).map(str::to_string),
-                line_number: group(&matched, line, 3).and_then(|value| value.parse().ok()),
+                function_name: group(&matched, 1).map(str::to_string),
+                file: group(&matched, 2).map(str::to_string),
+                line_number: group(&matched, 3).and_then(|value| value.parse().ok()),
                 column: None,
                 language: StackLanguage::Java,
             });
         }
 
         if let Some(matched) = DOTNET_FRAME_RE.find(line) {
-            let has_file = group(&matched, line, 3).is_some_and(|value| !value.is_empty());
+            let has_file = group(&matched, 3).is_some_and(|value| !value.is_empty());
             if has_file || DOTNET_MEMBER_RE.is_match(line) {
                 return Some(ParsedFrame {
-                    function_name: group(&matched, line, 1).map(str::to_string),
-                    file: group(&matched, line, 3).map(str::to_string),
-                    line_number: group(&matched, line, 4).and_then(|value| value.parse().ok()),
+                    function_name: group(&matched, 1).map(str::to_string),
+                    file: group(&matched, 3).map(str::to_string),
+                    line_number: group(&matched, 4).and_then(|value| value.parse().ok()),
                     column: None,
                     language: StackLanguage::Dotnet,
                 });
@@ -424,34 +410,38 @@ fn parse_frame(line: &str) -> Option<ParsedFrame> {
         }
     }
 
-    if let Some(matched) = GO_FRAME_RE.find(line) {
-        return Some(ParsedFrame {
-            function_name: None,
-            file: group(&matched, line, 1).map(str::to_string),
-            line_number: group(&matched, line, 2).and_then(|value| value.parse().ok()),
-            column: None,
-            language: StackLanguage::Go,
-        });
+    if line.contains(".go:") {
+        if let Some(matched) = GO_FRAME_RE.find(line) {
+            return Some(ParsedFrame {
+                function_name: None,
+                file: group(&matched, 1).map(str::to_string),
+                line_number: group(&matched, 2).and_then(|value| value.parse().ok()),
+                column: None,
+                language: StackLanguage::Go,
+            });
+        }
     }
 
-    if let Some(matched) = RUBY_FRAME_RE.find(line) {
-        return Some(ParsedFrame {
-            function_name: group(&matched, line, 3).map(js::trim).map(str::to_string),
-            file: group(&matched, line, 1).map(js::trim).map(str::to_string),
-            line_number: group(&matched, line, 2).and_then(|value| value.parse().ok()),
-            column: None,
-            language: StackLanguage::Ruby,
-        });
+    if line.contains(":in ") {
+        if let Some(matched) = RUBY_FRAME_RE.find(line) {
+            return Some(ParsedFrame {
+                function_name: group(&matched, 3).map(js::trim).map(str::to_string),
+                file: group(&matched, 1).map(js::trim).map(str::to_string),
+                line_number: group(&matched, 2).and_then(|value| value.parse().ok()),
+                column: None,
+                language: StackLanguage::Ruby,
+            });
+        }
     }
 
     // A bare file:line line is only a frame when indented or prefixed with "at".
-    if AT_PREFIX_RE.is_match(line) || TWO_SPACES_RE.is_match(line) {
+    if (at_prefix || starts_with_two_whitespace(line)) && line.contains('.') {
         if let Some(matched) = GENERIC_FRAME_RE.find(line) {
             return Some(ParsedFrame {
                 function_name: None,
-                file: group(&matched, line, 1).map(str::to_string),
-                line_number: group(&matched, line, 2).and_then(|value| value.parse().ok()),
-                column: group(&matched, line, 3).and_then(|value| value.parse().ok()),
+                file: group(&matched, 1).map(str::to_string),
+                line_number: group(&matched, 2).and_then(|value| value.parse().ok()),
+                column: group(&matched, 3).and_then(|value| value.parse().ok()),
                 language: StackLanguage::Generic,
             });
         }
@@ -462,7 +452,7 @@ fn parse_frame(line: &str) -> Option<ParsedFrame> {
 
 fn find_exception_type(raw: &str) -> Option<String> {
     if let Some(matched) = EXCEPTION_RE.find(raw) {
-        return group(&matched, raw, 1).map(str::to_string);
+        return group(&matched, 1).map(str::to_string);
     }
     if BARE_ERROR_RE.is_match(raw) {
         return Some("Error".to_string());
@@ -495,17 +485,31 @@ fn is_error_line(raw: &str, level: LogLevel, frame: Option<&ParsedFrame>) -> boo
     false
 }
 
+/// Replace the level token and its leading separator with a space, keeping the
+/// trailing separator. `LEVEL_RE` consumes the trailing boundary for speed,
+/// while the TypeScript lookahead does not.
+fn replace_level(value: &str) -> String {
+    let Some(matched) = LEVEL_RE.find(value) else {
+        return value.to_string();
+    };
+    let end = matched
+        .group_range(1)
+        .map(|range| range.end)
+        .unwrap_or_else(|| matched.end());
+    format!("{}{}{}", &value[..matched.start()], " ", &value[end..])
+}
+
 fn clean_message(raw: &str, exception_type: Option<&str>) -> String {
     let mut value = js::trim(raw).to_string();
 
-    value = CLEAN_ISO_RE.replace(&value, "").to_string();
-    value = CLEAN_SYSLOG_RE.replace(&value, "").to_string();
-    value = CLEAN_TIME_RE.replace(&value, "").to_string();
+    value = CLEAN_ISO_RE.replace_first(&value, "");
+    value = CLEAN_SYSLOG_RE.replace_first(&value, "");
+    value = CLEAN_TIME_RE.replace_first(&value, "");
 
-    value = LEVEL_RE.replace(&value, " ").to_string();
+    value = replace_level(&value);
     value = js::trim(&value).to_string();
-    value = CLEAN_DASH_RE.replace(&value, "").to_string();
-    value = CLEAN_BRACKETS_RE.replace(&value, "").to_string();
+    value = CLEAN_DASH_RE.replace_first(&value, "");
+    value = CLEAN_BRACKETS_RE.replace_first(&value, "");
 
     if let Some(exception_type) = exception_type {
         if let Some(index) = js::utf16_index_of(&value, exception_type) {
@@ -514,13 +518,15 @@ fn clean_message(raw: &str, exception_type: Option<&str>) -> String {
                 index + js::utf16_len(exception_type),
                 js::utf16_len(&value),
             );
-            value = CLEAN_EXCEPTION_SEPARATOR_RE.replace(&value, "").to_string();
+            value = CLEAN_EXCEPTION_SEPARATOR_RE
+                .replace_first(&value, "")
+                .to_string();
         }
     }
 
-    value = CAUSED_BY_RE.replace(&value, "").to_string();
+    value = CAUSED_BY_RE.replace_first(&value, "");
     value = js::trim(&value).to_string();
-    value = QUOTES_RE.replace_all(&value, "").to_string();
+    value = QUOTES_RE.replace_all(&value, "");
     value = js::trim(&value).to_string();
 
     let fallback = js::trim(raw);
@@ -533,25 +539,42 @@ fn is_indented_continuation(line: &str) -> bool {
         && !TIMESTAMP_PATTERNS[0].regex.is_match(line)
 }
 
+/// Per-line facts that `extractStack` re-checks many times.
+#[derive(Debug, Clone, Copy)]
+struct LineScan {
+    blank: bool,
+    header: bool,
+    continuation: bool,
+}
+
+fn scan_lines(lines: &[&str]) -> Vec<LineScan> {
+    lines
+        .iter()
+        .map(|text| LineScan {
+            blank: js::trim(text).is_empty(),
+            header: STACK_HEADER_RE.is_match(text),
+            continuation: is_indented_continuation(text),
+        })
+        .collect()
+}
+
 fn extract_stack(
     lines: &[&str],
+    scan: &[LineScan],
     index: usize,
-    frames_by_line: &HashMap<usize, ParsedFrame>,
+    frames_by_line: &HashSet<usize>,
     error_lines: &HashSet<usize>,
-) -> String {
+) -> (String, usize) {
     let mut start = index;
     let mut steps = 0;
     while start > 0 && steps < MAX_STACK_BEFORE {
         let previous = start - 1;
-        let text = lines[previous];
-        let is_blank = js::trim(text).is_empty();
-        let is_frame = frames_by_line.contains_key(&previous);
-        let is_header = STACK_HEADER_RE.is_match(text);
-        let is_continuation = is_indented_continuation(text);
+        let info = scan[previous];
+        let is_frame = frames_by_line.contains(&previous);
         if is_frame
-            || is_header
-            || (is_blank && start >= 2 && frames_by_line.contains_key(&(start - 2)))
-            || is_continuation
+            || info.header
+            || (info.blank && start >= 2 && frames_by_line.contains(&(start - 2)))
+            || info.continuation
         {
             start = previous;
         } else {
@@ -564,17 +587,14 @@ fn extract_stack(
     let mut steps = 0;
     while end + 1 < lines.len() && steps < MAX_STACK_AFTER {
         let next = end + 1;
-        let text = lines[next];
-        let is_blank = js::trim(text).is_empty();
-        let is_frame = frames_by_line.contains_key(&next);
-        let is_header = STACK_HEADER_RE.is_match(text);
-        let is_continuation = is_indented_continuation(text);
+        let info = scan[next];
+        let is_frame = frames_by_line.contains(&next);
         let is_error = error_lines.contains(&next);
         if is_frame
-            || is_header
+            || info.header
             || is_error
-            || is_continuation
-            || (is_blank && next + 1 < lines.len() && frames_by_line.contains_key(&(next + 1)))
+            || info.continuation
+            || (info.blank && next + 1 < lines.len() && frames_by_line.contains(&(next + 1)))
         {
             end = next;
         } else {
@@ -583,12 +603,38 @@ fn extract_stack(
         steps += 1;
     }
 
-    let joined = lines[start..=end]
-        .iter()
-        .map(|line| TRAILING_WHITESPACE_RE.replace(line, "").to_string())
-        .collect::<Vec<_>>()
-        .join("\n");
-    js::slice_utf16_lossy(&joined, 0, MAX_STACK_CHARS)
+    // Build the joined, trailing-whitespace-trimmed stack while counting frames
+    // against the already-parsed line map. Only a line cut by the 20k character
+    // cap needs to be parsed again.
+    let mut joined = String::new();
+    let mut units = 0;
+    let mut frame_count = 0;
+    for (offset, line) in lines[start..=end].iter().enumerate() {
+        if offset > 0 {
+            if units >= MAX_STACK_CHARS {
+                break;
+            }
+            joined.push('\n');
+            units += 1;
+        }
+        let trimmed = TRAILING_WHITESPACE_RE.replace_first(line, "");
+        let line_units = js::utf16_len(&trimmed);
+        if units + line_units <= MAX_STACK_CHARS {
+            if !trimmed.is_empty() && frames_by_line.contains(&(start + offset)) {
+                frame_count += 1;
+            }
+            joined.push_str(&trimmed);
+            units += line_units;
+        } else {
+            let partial = js::slice_utf16_lossy(&trimmed, 0, MAX_STACK_CHARS - units);
+            if !js::trim(&partial).is_empty() && parse_frame(&partial).is_some() {
+                frame_count += 1;
+            }
+            joined.push_str(&partial);
+            break;
+        }
+    }
+    (joined, frame_count)
 }
 
 /// `normalizeRepeatedMessage` from `lib/analysis.ts`.
@@ -709,7 +755,7 @@ pub fn analyze_logs_at(sections: &[LogSection], analyzed_at: &str) -> AnalysisRe
         let all_lines = js::split_lines(&section.content);
         let lines = &all_lines[..all_lines.len().min(ANALYSIS_MAX_LINES)];
         let mut section_levels = LevelCounts::default();
-        let mut frames_by_line: HashMap<usize, ParsedFrame> = HashMap::new();
+        let mut frames_by_line: HashSet<usize> = HashSet::new();
         let mut error_lines: HashSet<usize> = HashSet::new();
         let mut section_errors: Vec<usize> = Vec::new();
         let mut section_warnings: Vec<usize> = Vec::new();
@@ -756,7 +802,7 @@ pub fn analyze_logs_at(sections: &[LogSection], analyzed_at: &str) -> AnalysisRe
             }
 
             if let Some(parsed) = frame {
-                frames_by_line.insert(line_index, parsed.clone());
+                frames_by_line.insert(line_index);
                 section_frame_count += 1;
                 if frames.len() < ANALYSIS_MAX_FRAMES {
                     frames.push(StackFrame {
@@ -853,19 +899,21 @@ pub fn analyze_logs_at(sections: &[LogSection], analyzed_at: &str) -> AnalysisRe
             .filter(|(_, error)| error.section_id == section.id)
             .map(|(index, _)| index)
             .collect();
+        let line_scan = if section_error_findings.is_empty() {
+            Vec::new()
+        } else {
+            scan_lines(lines)
+        };
         for &finding in &section_error_findings {
             let index = errors[finding].line - 1;
-            let stack = extract_stack(lines, index, &frames_by_line, &error_lines);
-            let frame_count = js::split_lines(&stack)
-                .iter()
-                .filter(|line| !js::trim(line).is_empty() && parse_frame(line).is_some())
-                .count();
-            errors[finding].stack =
-                if stack.contains('\n') || frames_by_line.contains_key(&(index + 1)) {
-                    Some(stack)
-                } else {
-                    None
-                };
+            let (stack, frame_count) =
+                extract_stack(lines, &line_scan, index, &frames_by_line, &error_lines);
+            errors[finding].stack = if stack.contains('\n') || frames_by_line.contains(&(index + 1))
+            {
+                Some(stack)
+            } else {
+                None
+            };
             errors[finding].frame_count = frame_count;
         }
 
@@ -913,7 +961,7 @@ pub fn analyze_logs_at(sections: &[LogSection], analyzed_at: &str) -> AnalysisRe
                     continue;
                 }
                 let index = index as usize;
-                if finding_lines.contains(&index) || frames_by_line.contains_key(&index) {
+                if finding_lines.contains(&index) || frames_by_line.contains(&index) {
                     continue;
                 }
                 let text = js::trim(lines[index]);
@@ -945,16 +993,16 @@ pub fn analyze_logs_at(sections: &[LogSection], analyzed_at: &str) -> AnalysisRe
 
         // File references mentioned outside stack frames.
         let resolver = js::PositionResolver::new(&section.content);
-        for matched in FILE_TEXT_RE.find_iter(&section.content) {
+        for matched in FILE_TEXT_RE.captures_iter(&section.content) {
             if file_entries.len() >= MAX_FILE_REFERENCES {
                 truncated = true;
                 break;
             }
             let (line_number, _) = resolver.position(matched.start());
-            if frames_by_line.contains_key(&(line_number - 1)) {
+            if frames_by_line.contains(&(line_number - 1)) {
                 continue;
             }
-            let raw_path = group(&matched, &section.content, 1).unwrap_or("");
+            let raw_path = group(&matched, 1).unwrap_or("");
             let path = js::trim(raw_path.trim_start_matches(['"', '\'', '`', '(', '=']));
             if path.is_empty() || js::utf16_len(path) > 300 {
                 continue;
@@ -963,10 +1011,8 @@ pub fn analyze_logs_at(sections: &[LogSection], analyzed_at: &str) -> AnalysisRe
             if lowercase.starts_with("http://") || lowercase.starts_with("https://") {
                 continue;
             }
-            let referenced_line =
-                group(&matched, &section.content, 2).and_then(|value| value.parse::<usize>().ok());
-            let column =
-                group(&matched, &section.content, 3).and_then(|value| value.parse::<usize>().ok());
+            let referenced_line = group(&matched, 2).and_then(|value| value.parse::<usize>().ok());
+            let column = group(&matched, 3).and_then(|value| value.parse::<usize>().ok());
             let key = format!(
                 "{}:{}:{}",
                 path,

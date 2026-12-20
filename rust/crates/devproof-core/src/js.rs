@@ -31,6 +31,11 @@ pub fn trim(value: &str) -> &str {
     value.trim_matches(is_whitespace)
 }
 
+/// `String.prototype.trimStart`.
+pub fn trim_start(value: &str) -> &str {
+    value.trim_start_matches(is_whitespace)
+}
+
 /// `String.prototype.trimEnd`.
 pub fn trim_end(value: &str) -> &str {
     value.trim_end_matches(is_whitespace)
