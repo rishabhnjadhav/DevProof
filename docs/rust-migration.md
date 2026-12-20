@@ -767,3 +767,92 @@ TypeScript fallback is intact. Before calling it Rust-powered in production,
 the remaining work is: async WASM initialization in the browser with a feature
 flag, a nonce-based CSP, a visual regression pass, and a decision about the
 rate-limit trust model.
+
+## 15. Stabilization and release preparation
+
+### Browser WASM integration
+
+- `lib/wasm/analysis.ts` loads the wasm-bindgen no-modules glue asynchronously
+  after mount, initializes it once, and exposes
+  `analyzeLogsWithFallback`. Workspace and report analysis await it; the
+  TypeScript engine remains the default and the fallback for a disabled flag,
+  missing artifact, init failure or runtime error.
+- The loader uses the JS wrappers on the `wasm_bindgen` init function (the
+  resolved promise is raw wasm exports), and passes
+  `{ module_or_path }` to avoid the deprecated call form.
+- `scripts/build-wasm.sh` generates `public/wasm` (gitignored). No artifacts
+  are committed.
+- Verified in a real Chromium session (Playwright) with
+  `NEXT_PUBLIC_DEVPROOF_RUST_WASM=1`: workspace analysis logged
+  `DevProof analysis engine: rust-wasm`. WASM corpus parity remains 212/212.
+
+### Nonce-based CSP
+
+- The theme bootstrap moved from an inline script to `public/theme.js`.
+- `proxy.ts` issues a per-request nonce CSP for the dynamic `/r/[id]` route;
+  static routes keep the inline allowance Next's prerendered bootstrap needs.
+- Verified in the production build: the shared-report response contains
+  `script-src 'self' 'nonce-...'` with no `unsafe-inline` for scripts, the page
+  renders, and the browser reports no CSP console errors (Playwright).
+- `style-src` keeps `'unsafe-inline'` because React writes style attributes.
+  `'wasm-unsafe-eval'` was added to the static policy because Chromium requires
+  it to instantiate WebAssembly; it does not enable JavaScript eval.
+
+### Visual regression
+
+- Playwright (`@playwright/test`, Chromium) captures `/`, `/workspace`,
+  `/report`, `/settings` and `/r/[id]` on desktop (1280x900) and mobile
+  (390x844), with console-error collection, horizontal-overflow checks, image
+  alt checks and screenshot baselines.
+- 14 tests passed; the two WASM tests skip unless a flag-on build is used.
+- One real regression was found and fixed: the `/report` empty state had no
+  `h1`. A mobile navigation assertion was also corrected to query the hidden
+  desktop nav by attribute.
+
+### Rate limiting review
+
+Current design: fixed-window, in-memory, per `scope:ip`, 10k bucket cleanup.
+It resets on restart and is per instance.
+
+- `X-Forwarded-For` is a client-controlled chain. The leftmost entry is
+  spoofable, so `getClientIp` now uses the rightmost (proxy-appended) entry,
+  with `x-real-ip` and `local` fallbacks.
+- Assumption: a trusted reverse proxy strips inbound XFF and appends the
+  observed address. Without a proxy, XFF is untrusted and the limiter degrades
+  to a shared bucket.
+- Single instance: the in-memory limiter is adequate.
+- Multi-instance: limits multiply per instance. Use a shared store only if
+  horizontal scaling is required; SQLite is already available for
+  single-host multi-process, while a networked store (e.g. Redis) needs a
+  demonstrated need. Not added here.
+- Further hardening: edge/WAF rate limiting, and per-route limits for read and
+  delete as well as publish (already present).
+
+### Full regression
+
+```
+npm ci               clean, 0 vulnerabilities
+npm test             44 passed (14 files)
+npm run typecheck    clean
+npm run build        success
+npm audit            0 vulnerabilities
+cargo test           86 passed
+cargo clippy         clean with -D warnings
+cargo fmt --check    clean
+WASM parity          212 comparisons
+Native parity        all corpora
+API smoke            25/25 with flags off, missing addon, and addon loaded
+Visual regression    14 passed, 2 skipped (WASM needs a flag-on build)
+```
+
+### Retained TypeScript fallback
+
+All TypeScript modules remain. The browser WASM path is opt-in and not the
+default; the server Rust path is opt-in; TypeScript is still the production
+implementation and fallback.
+
+### PR readiness
+
+The branch is ready for review as an incremental, opt-in migration. It is not
+claimed as a complete Rust replacement: browser WASM defaults off, the server
+path defaults off, and TypeScript has not been retired.
