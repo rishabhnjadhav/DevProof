@@ -1,5 +1,12 @@
 import { LIMITS } from "@/lib/constants";
-import { insertReport, isSharingEnabled, getShareTtlDays, createDeleteToken } from "@/lib/server/db";
+import {
+  createDeleteToken,
+  createReportId,
+  getMaxStoredReports,
+  getShareTtlDays,
+  insertReport,
+  isSharingEnabled,
+} from "@/lib/server/db";
 import {
   errorResponse,
   formatZodIssues,
@@ -9,8 +16,14 @@ import {
   tooManyRequests,
 } from "@/lib/server/http";
 import { rateLimit, rateLimitKey } from "@/lib/server/rate-limit";
+import {
+  insertReportWithRust,
+  loadRustCore,
+  sanitizeShareRequestWithRust,
+  validateShareRequestWithRust,
+} from "@/lib/server/rust-core";
 import { sanitizeShareRequest } from "@/lib/server/share";
-import { shareRequestSchema } from "@/lib/validation";
+import { shareRequestSchema, type ShareRequest } from "@/lib/validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,20 +45,35 @@ export async function POST(request: Request): Promise<Response> {
   const body = await readJsonBody(request, MAX_REQUEST_BYTES);
   if (!body.ok) return body.response;
 
-  const parsed = shareRequestSchema.safeParse(body.data);
-  if (!parsed.success) {
-    return errorResponse(422, "invalid_report", "The report could not be published because it is invalid.", {
-      details: formatZodIssues(parsed.error.issues),
-    });
+  const rust = loadRustCore();
+  let shareRequest: ShareRequest;
+  if (rust) {
+    const validated = validateShareRequestWithRust(rust, body.data);
+    if (!validated.ok) {
+      return errorResponse(422, "invalid_report", "The report could not be published because it is invalid.", {
+        details: validated.details,
+      });
+    }
+    shareRequest = validated.data;
+  } else {
+    const parsed = shareRequestSchema.safeParse(body.data);
+    if (!parsed.success) {
+      return errorResponse(422, "invalid_report", "The report could not be published because it is invalid.", {
+        details: formatZodIssues(parsed.error.issues),
+      });
+    }
+    shareRequest = parsed.data;
   }
 
-  if (parsed.data.report.title.trim().length === 0) {
+  if (shareRequest.report.title.trim().length === 0) {
     return errorResponse(422, "missing_title", "A bug title is required before publishing.");
   }
 
   let sanitized;
   try {
-    sanitized = sanitizeShareRequest(parsed.data);
+    sanitized = rust
+      ? sanitizeShareRequestWithRust(rust, shareRequest)
+      : sanitizeShareRequest(shareRequest);
   } catch {
     return errorResponse(
       422,
@@ -56,7 +84,16 @@ export async function POST(request: Request): Promise<Response> {
 
   const deleteToken = createDeleteToken();
   try {
-    const created = insertReport(sanitized.payload, deleteToken, getShareTtlDays());
+    const created = rust
+      ? insertReportWithRust(
+          rust,
+          createReportId(),
+          sanitized.payload,
+          deleteToken,
+          getShareTtlDays(),
+          getMaxStoredReports(),
+        )
+      : insertReport(sanitized.payload, deleteToken, getShareTtlDays());
     const origin = shareOrigin(request);
     if (!origin) {
       return errorResponse(

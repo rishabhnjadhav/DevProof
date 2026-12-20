@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getReport } from "@/lib/server/db";
+import { getReportWithRust, loadRustCore } from "@/lib/server/rust-core";
 import type { SharedReportPayload } from "@/lib/types";
 import { CATEGORY_LABELS } from "@/lib/constants";
 
@@ -23,7 +24,8 @@ export default async function ReportPage({
 
   let reportInfo: SharedReportInfo | null = null;
   try {
-    const result = await getReport(id);
+    const rust = loadRustCore();
+    const result = rust ? getReportWithRust(rust, id) : getReport(id);
     if (!result) {
       notFound();
     }
