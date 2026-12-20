@@ -1,0 +1,9 @@
+[package]
+name = "devproof-core"
+description = "DevProof's local-first log analysis, redaction and report core."
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true

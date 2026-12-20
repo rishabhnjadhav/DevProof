@@ -11,3 +11,7 @@ build
 next-env.d.ts
 .data
 coverage
+
+# Rust
+rust/target/
+*.node
