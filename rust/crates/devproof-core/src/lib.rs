@@ -13,7 +13,10 @@ pub mod analysis;
 pub mod js;
 pub mod json;
 pub mod matcher;
+pub mod redact;
+pub mod secrets;
 pub mod types;
+pub mod validation;
 
 pub use analysis::{
     analyze_logs, analyze_logs_at, format_stack_trace, normalize_repeated_message,
@@ -22,7 +25,20 @@ pub use analysis::{
 };
 pub use json::{from_json, to_json, to_json_pretty};
 pub use matcher::Matcher;
+pub use redact::{
+    count_decisions, effective_matches, is_redacted, redact_sections, redact_text, RedactedText,
+};
+pub use secrets::{
+    describe_secret_match, is_placeholder_value, is_potentially_unsafe_pattern, mask_email,
+    mask_value, scan_secrets, secret_patterns, test_custom_pattern, validate_custom_pattern,
+    PreferenceKey, SecretPattern,
+};
 pub use types::*;
+pub use validation::{
+    default_settings, normalize_settings, validate_app_settings, validate_custom_pattern_schema,
+    validate_delete_token, validate_report_id, validate_share_request, ShareRequest,
+    ValidationIssue,
+};
 
 /// Version of the shared JSON contracts mirrored by this crate.
 pub const CONTRACT_VERSION: u8 = 1;

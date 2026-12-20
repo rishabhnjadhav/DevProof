@@ -343,6 +343,28 @@ pub struct AnalysisResult {
     pub notes: Vec<String>,
 }
 
+impl std::fmt::Debug for SecretMatch {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SecretMatch")
+            .field("id", &self.id)
+            .field("pattern_id", &self.pattern_id)
+            .field("pattern_name", &self.pattern_name)
+            .field("category", &self.category)
+            .field("severity", &self.severity)
+            .field("section_id", &self.section_id)
+            .field("start", &self.start)
+            .field("end", &self.end)
+            .field("value", &"<redacted>")
+            .field("line", &self.line)
+            .field("column", &self.column)
+            .field("masked", &self.masked)
+            .field("placeholder", &self.placeholder)
+            .field("custom", &self.custom)
+            .finish()
+    }
+}
+
 /// Category of a detected secret.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -367,7 +389,11 @@ pub enum SecretSeverity {
 }
 
 /// One secret detection.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+///
+/// `Debug` is implemented manually and never prints the detected value, so a
+/// secret cannot leak through logging or panic messages. JSON serialization
+/// still includes it because the persisted contract requires it.
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SecretMatch {
     pub id: String,

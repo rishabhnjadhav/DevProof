@@ -224,35 +224,55 @@ fn civil_from_days(days: i64) -> (i64, u32, u32) {
     (year, month as u32, day as u32)
 }
 
-/// `createPositionResolver` from `lib/utils.ts`, with UTF-16 columns.
+/// `createPositionResolver` from `lib/utils.ts`, with UTF-16 columns and
+/// offsets.
 pub struct PositionResolver<'a> {
     text: &'a str,
     line_starts: Vec<usize>,
+    line_prefix_units: Vec<usize>,
 }
 
 impl<'a> PositionResolver<'a> {
-    /// Index the start of every line in one pass.
+    /// Index the start of every line and its UTF-16 prefix in one pass.
     pub fn new(text: &'a str) -> Self {
         let mut line_starts = vec![0];
-        for (index, byte) in text.bytes().enumerate() {
-            if byte == b'\n' {
+        let mut line_prefix_units = vec![0];
+        let mut units = 0;
+        for (index, character) in text.char_indices() {
+            units += character.len_utf16();
+            if character == '\n' {
                 line_starts.push(index + 1);
+                line_prefix_units.push(units);
             }
         }
-        Self { text, line_starts }
+        Self {
+            text,
+            line_starts,
+            line_prefix_units,
+        }
+    }
+
+    fn line_index(&self, byte_index: usize) -> usize {
+        match self.line_starts.binary_search(&byte_index) {
+            Ok(index) => index,
+            Err(index) => index.saturating_sub(1),
+        }
+    }
+
+    /// UTF-16 code-unit offset for a byte offset.
+    pub fn utf16_offset(&self, byte_index: usize) -> usize {
+        let byte_index = byte_index.min(self.text.len());
+        let line = self.line_index(byte_index);
+        self.line_prefix_units[line] + utf16_len(&self.text[self.line_starts[line]..byte_index])
     }
 
     /// One-based line and column (column in UTF-16 code units) for a byte
     /// offset into the text.
     pub fn position(&self, byte_index: usize) -> (usize, usize) {
         let byte_index = byte_index.min(self.text.len());
-        let line_index = match self.line_starts.binary_search(&byte_index) {
-            Ok(index) => index,
-            Err(index) => index.saturating_sub(1),
-        };
-        let line_start = self.line_starts[line_index];
-        let column = self.text[line_start..byte_index].encode_utf16().count() + 1;
-        (line_index + 1, column)
+        let line = self.line_index(byte_index);
+        let column = self.utf16_offset(byte_index) - self.line_prefix_units[line] + 1;
+        (line + 1, column)
     }
 }
 

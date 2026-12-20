@@ -119,10 +119,16 @@ impl Matcher {
 
     /// Compile a pattern on the ECMAScript engine.
     pub fn ecma(source: &str, flags: &str) -> Self {
-        Matcher::Ecma(
-            EcmaRegex::with_flags(source, flags)
-                .unwrap_or_else(|error| panic!("invalid ECMAScript pattern {source:?}: {error}")),
-        )
+        Self::try_ecma(source, flags)
+            .unwrap_or_else(|error| panic!("invalid ECMAScript pattern {source:?}: {error}"))
+    }
+
+    /// Compile a pattern on the ECMAScript engine, returning the engine's
+    /// error instead of panicking (used for user-supplied patterns).
+    pub fn try_ecma(source: &str, flags: &str) -> Result<Self, String> {
+        EcmaRegex::with_flags(source, flags)
+            .map(Matcher::Ecma)
+            .map_err(|error| error.to_string())
     }
 
     /// Whether the pattern matches anywhere.
