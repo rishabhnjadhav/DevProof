@@ -1,6 +1,6 @@
 # DevProof Rust migration
 
-Status: Phase 4 complete.
+Status: Phase 5 complete.
 Branch: `rust-rewrite` (never `main`).
 
 ## 1. Repository audit
@@ -534,3 +534,100 @@ Ready to proceed to the next migration phase. The three modules are
 independently testable, fully replayable against TypeScript, and no production
 code was switched. Integration still needs a WASM target for browser use and a
 feature-flagged rollout with the differential suites in CI.
+
+## 13. Phase 5 result
+
+Scope: reports, exports and server-side data handling. The frontend and public
+API routes were not redesigned, and every TypeScript module remains available.
+
+### Delivered
+
+- `report.rs`: category inference, title/summary suggestions, readiness
+  checklist, missing-information helpers and draft creation.
+- `export.rs`: report-field re-sanitization plus Markdown, structured JSON and
+  standalone HTML exports. The HTML keeps its `default-src 'none'` CSP,
+  escaping and no-script design.
+- `share.rs`: the independent server-side share sanitizer, including control
+  and bidi character stripping.
+- `store.rs`: SQLite persistence with the identical schema and indexes,
+  prepared statements, SHA-256 delete-token hashes, timing-safe comparison,
+  TTL expiry, max-report eviction and the 600 KB payload cap.
+- napi adapter functions for validation, sanitization and the store.
+- Opt-in API integration (`DEVPROOF_RUST_CORE=1`) in the publish, read, delete,
+  health and shared-report paths, with TypeScript as the fallback.
+
+### Differential results
+
+| Corpus | Coverage | Result |
+| --- | --- | --- |
+| Report | 58 analysis cases: category, title, summary (with/without redaction), draft, readiness, environment helpers, edited drafts | pass |
+| Export | 14 cases x Markdown/JSON/HTML, including HTML injection, empty report, backtick fences, Unicode/CRLF and null analysis | byte-identical |
+| Share | 10 requests: control characters, excluded logs, secret-bearing report fields, Unicode, custom patterns | pass |
+| Store | insert/read/views, delete authorization, expiry, eviction, oversized payload, schema/indexes, SHA-256 | pass |
+
+One export mismatch was found and fixed: `byCategory` is an insertion-ordered
+JavaScript object and the Markdown renders its order. The contract now uses an
+ordered map; no fixture was adjusted.
+
+### Actual API behaviour
+
+`scripts/api-smoke.mjs` runs 25 checks against a real `next start` server:
+health, invalid publish, publish, read/views, wrong-token delete, authorized
+delete and post-delete 404.
+
+- TypeScript path (flag off): 25/25.
+- Rust path (flag on): 25/25, with the server log confirming
+  `DevProof Rust core loaded` and zero fallback messages.
+
+An earlier flag-on run silently fell back because Turbopack rewrote a dynamic
+`require`. That was caught by checking the server log, not by the passing HTTP
+tests. The loader now uses `process.dlopen`, which bundlers leave alone.
+
+### Database compatibility
+
+- `better-sqlite3` created a report, then the Rust store read it and deleted it
+  using the hashed token: GET 200, DELETE 200.
+- The Rust store created a report, then `better-sqlite3` read it and deleted it:
+  GET 200, DELETE 200.
+- Both use the same `devproof.sqlite` schema and WAL configuration.
+
+### Security
+
+- The standalone HTML export still escapes every interpolation and keeps the
+  restrictive CSP; the injection fixture produces no `<script`.
+- The server re-scans report fields and logs before storage. A regression
+  assertion confirms a stored payload does not contain the input secrets.
+- Delete tokens are hashed and compared in constant time.
+- Request-size limits, rate limiting, Zod/native validation and API error
+  contracts are unchanged.
+- The Rust path is opt-in; the default remains TypeScript.
+- No automatic uploads or new network calls were introduced.
+
+### Remaining limitations
+
+- Both SQLite implementations can be loaded in one process. They were verified
+  against each other sequentially; concurrent writers rely on SQLite WAL and
+  busy timeouts.
+- `path.resolve(process.cwd(), ...)` triggers Turbopack's dynamic-filesystem
+  warning, the same class as the pre-existing `lib/server/db.ts` warning.
+- The napi addon is an environment-specific artifact and is not committed.
+- Regex syntax error text and lone-surrogate truncation limits from earlier
+  phases still apply.
+- Browser analysis remains TypeScript; only server paths use napi-rs.
+
+### Quality checks
+
+```
+npm test            37 passed (13 files)
+npm run typecheck   clean
+npm run build       success
+cargo test          86 passed
+cargo clippy        clean with -D warnings
+cargo fmt --check   clean
+```
+
+### Phase 6 readiness
+
+Ready. Report, export, share and store ports are differential-tested, and the
+opt-in server path was exercised end to end with the Rust addon confirmed
+loaded. The TypeScript implementation remains the production default.

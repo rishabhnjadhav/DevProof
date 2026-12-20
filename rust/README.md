@@ -45,6 +45,13 @@ The TypeScript implementation remains the one used by the application.
   overlap guards.
 - `validation`: Zod-equivalent schemas with exact issue paths, messages and
   ordering, plus `normalizeSettings`.
+- `report`: category inference, title/summary suggestions, readiness checks and
+  draft creation.
+- `export`: Markdown, structured JSON and standalone HTML (byte-identical to
+  TypeScript, with the HTML CSP and escaping preserved).
+- `share`: independent server-side re-sanitization before storage.
+- `store`: SQLite persistence with the same schema, indexes, prepared
+  statements, SHA-256 delete-token hashes and timing-safe comparison.
 
 Secret detectors run on `regress`: they use lookbehind, and JavaScript's
 ASCII `\d`/`\w`/`\b`, Unicode `\s` and non-`u` case folding must be preserved.
@@ -145,6 +152,34 @@ Constraints found:
 - Next.js must keep the addon external (`serverExternalPackages`) if it is ever
   imported from a server route.
 - Native binaries must not be committed; they are environment-specific.
+
+## Server integration (opt-in)
+
+The Next.js API routes use the Rust core only when `DEVPROOF_RUST_CORE=1`.
+With the flag off (the default), production behaviour is the TypeScript
+implementation. If the addon fails to load, the routes fall back to TypeScript
+and log the reason.
+
+| Variable | Purpose |
+| --- | --- |
+| `DEVPROOF_RUST_CORE` | `1` enables the Rust validation, sanitization and store paths |
+| `DEVPROOF_RUST_NODE` | Path to the built `.node` addon |
+| `DEVPROOF_RUST_DEBUG` | `1` logs once when the addon loads |
+
+The addon is loaded with `process.dlopen`, not `require`, because bundlers
+rewrite dynamic `require` expressions (verified: Turbopack turned it into a
+runtime failure). The data directory and schema are shared with the
+`better-sqlite3` implementation; a report written by either side was read and
+deleted by the other in the integration check.
+
+```bash
+cargo build --release --manifest-path rust/Cargo.toml -p devproof-node
+cp rust/target/release/libdevproof_node.so /tmp/devproof_node.node
+npm run build
+DEVPROOF_DATA_DIR=/tmp/devproof-data DEVPROOF_RUST_CORE=1 \
+  DEVPROOF_RUST_NODE=/tmp/devproof_node.node PORT=3100 npm run start
+node scripts/api-smoke.mjs http://127.0.0.1:3100
+```
 
 ## Performance policy
 
