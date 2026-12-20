@@ -75,7 +75,13 @@ npm run start       # Run the production build
 npm run typecheck   # Check TypeScript
 npm test            # Run the test suite
 npm run test:watch  # Run tests in watch mode
+npm run test:rust   # Run the Rust core tests
+npm run build:rust  # Build the Rust core in release mode
 ```
+
+The Rust core lives in [`rust/`](rust/README.md). The migration is incremental:
+the TypeScript implementation stays authoritative until each module's Rust port
+passes the recorded behavioural contracts.
 
 ## Optional report sharing
 
@@ -95,10 +101,12 @@ When sharing is disabled, local analysis and file exports remain available.
 
 - Next.js 16 and React 19
 - TypeScript
+- Rust core library (`rust/`, migrated incrementally)
+- napi-rs for the Node adapter
 - Tailwind CSS 4
 - Zod
 - SQLite via `better-sqlite3`
-- Vitest
+- Vitest and `cargo test`
 
 ---
 

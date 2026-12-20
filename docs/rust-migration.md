@@ -1,6 +1,6 @@
 # DevProof Rust migration
 
-Status: Phase 1 in progress.
+Status: Phase 1 complete.
 Branch: `rust-rewrite` (never `main`).
 
 ## 1. Repository audit
@@ -118,6 +118,10 @@ Decision for Phase 1: prove the napi-rs toolchain with a minimal adapter crate a
 the browser path unchanged. Revisit WASM only after benchmarks show the Rust analysis
 core is worth shipping to the client.
 
+Result: the adapter built and replayed every recorded contract in Node 26
+(`scripts/check-napi.mjs`). Build and load commands are documented in `rust/README.md`.
+No native artifact is committed.
+
 ### Regex compatibility risk
 
 The existing detectors use JavaScript regex features, including lookbehind. Rust's
@@ -185,3 +189,42 @@ Observed improvements to make in Phase 8:
 4. TS-recorded contract fixtures and Rust replay tests.
 5. Minimal napi-rs adapter proving Node integration.
 6. No TypeScript module is deleted or changed in behavior.
+
+## 9. Phase 1 result
+
+Delivered:
+
+- Cargo workspace `rust/` with `devproof-core` and `devproof-node`.
+- All shared contracts from `lib/types.ts`: sections, findings, frames, file
+  references, timestamps, repeated groups, level counts, analysis result,
+  secret matches/scan results, redaction decisions/summaries/results, custom
+  patterns, settings, report drafts, shared report payloads, draft state, share
+  records and share responses.
+- Optional fields are omitted like `undefined`; nullable fields serialize as
+  `null`; every enum uses the exact TypeScript string.
+- `rust/fixtures/contracts.json` recorded from the real TS implementation and
+  replayed by Rust for nine payload families.
+- napi-rs adapter loaded from Node and verified against the same fixtures.
+
+Verification:
+
+```
+npm test            30 passed (6 files)
+npm run typecheck   clean
+npm run build       success
+cargo test          10 passed
+cargo clippy        clean with -D warnings
+cargo fmt           applied
+```
+
+Unresolved / deliberately deferred:
+
+- The napi adapter is not imported by Next.js yet; there is no server-side use
+  case until the share path is ported (Phase 7).
+- No benchmarks yet, therefore no performance claims.
+- WASM for the browser path is an open decision to revisit after Phase 2
+  benchmarks.
+- Regex-engine parity for secret detectors is unresolved until Phase 6.
+
+Next phase: port log parsing and analysis (Phase 2) behind differential tests,
+then benchmark TypeScript against Rust before wiring anything into the app.
