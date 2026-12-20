@@ -1,0 +1,187 @@
+# DevProof Rust migration
+
+Status: Phase 1 in progress.
+Branch: `rust-rewrite` (never `main`).
+
+## 1. Repository audit
+
+| Area | State |
+| --- | --- |
+| Framework | Next.js 16.4.6 (App Router), React 19.3.1, TypeScript 5.9 |
+| Styling | Tailwind CSS 4, custom DevProof tokens in `app/globals.css` |
+| Validation | Zod 4 |
+| Persistence | SQLite via `better-sqlite3` (`.data/devproof.sqlite`), IndexedDB/localStorage in the browser |
+| Tests | Vitest 5, 5 files, 29 tests |
+| Size | ~11.6k lines across `app/`, `components/`, `lib/`; core logic ~3.4k lines in `lib/` |
+
+HTTP surface:
+
+- `POST /api/reports` - validate, sanitize and persist a shared report.
+- `GET|DELETE /api/reports/[id]` - read or delete a shared report.
+- `GET /api/health` - database and sharing status.
+- `GET /r/[id]` - server-rendered shared report page.
+
+Core modules that are migration candidates:
+
+| Module | Lines | Responsibility |
+| --- | ---: | --- |
+| `lib/analysis.ts` | 671 | Line classification, stack frames, timestamps, file references, repeated errors, related context |
+| `lib/secrets.ts` | 592 | 30 secret detectors, preferences, custom-pattern validation, overlap resolution |
+| `lib/export.ts` | 595 | Report-field re-scan, Markdown/JSON/HTML renderers |
+| `lib/report.ts` | 463 | Category inference, title/summary suggestions, readiness checks |
+| `lib/redact.ts` | 127 | Decision-aware text and section redaction |
+| `lib/validation.ts` | 207 | Share/draft/settings schemas |
+| `lib/server/*` | 466 | SQLite, HTTP helpers, rate limiting, server-side re-sanitization |
+
+### Baseline (measured before any change)
+
+```
+node --version      v26.15.0
+npm --version       12.2.3 (via corepack; npm is not on PATH)
+rustc --version     1.100.1
+cargo --version     1.100.1
+
+npm ci              85 packages installed, 0 vulnerabilities
+npm test            29 passed (5 files)
+npm run typecheck   clean
+npm run build       success (pre-existing Turbopack warning about path.resolve in lib/server/db.ts)
+```
+
+The build warning is pre-existing and unrelated to this migration. It is recorded here
+rather than suppressed.
+
+## 2. Security and privacy audit
+
+DevProof is local-first by design: analysis and redaction run in the browser and nothing
+is uploaded unless the user explicitly publishes a report.
+
+Verified strengths:
+
+- Publishing re-scans every report field and every selected log server-side
+  (`sanitizeShareRequest`); the server never trusts the client's redaction.
+- SQLite access uses prepared statements; report IDs and delete tokens are generated with
+  `crypto.randomBytes`; delete tokens are stored as SHA-256 hashes and compared with
+  `timingSafeEqual`.
+- Share requests are bounded by Zod limits, a 700 KB body cap and per-IP rate limits.
+- The standalone HTML export has a `default-src 'none'` CSP, escapes all interpolated
+  content and contains no script.
+- No hardcoded credentials, no `eval`, no unsanitized `innerHTML`. The only
+  `dangerouslySetInnerHTML` is the static theme bootstrap script in `app/layout.tsx`.
+- `npm audit` reports 0 vulnerabilities.
+
+Genuine gaps to address in later phases (not hidden or suppressed):
+
+1. Rate limiting is per-process in memory, and `X-Forwarded-For` is trusted. Behind a
+   misconfigured proxy this is spoofable, and limits reset on restart. Fix with a
+   deployment-aware key strategy and documentation.
+2. Next.js responses have security headers but no Content-Security-Policy (only the HTML
+   export does). Add a compatible CSP in the hardening phase.
+3. The shared report page accepts `delete_token` in the query string but never uses it,
+   and its "Edit this report" link does not hydrate the report into the workspace.
+4. `better-sqlite3` install scripts are blocked by this environment's npm policy. The
+   production build works, but running the SQLite API locally needs an explicit approval
+   step; document it.
+5. No `Strict-Transport-Security` header (only meaningful on HTTPS deployments).
+
+None of these justify weakening or removing existing behavior.
+
+## 3. Target architecture
+
+```
+rust/
+  Cargo.toml                 # workspace
+  crates/
+    devproof-core/           # pure Rust library, no Node dependency
+    devproof-node/           # napi-rs adapter (server/CLI only)
+  fixtures/                  # contracts recorded from the TypeScript implementation
+```
+
+Principles:
+
+- `devproof-core` is framework-free and testable with plain `cargo test`.
+- The TypeScript JSON contracts stay authoritative until the Rust implementation for a
+  module is proven by differential fixtures.
+- TypeScript modules are deleted only after their Rust port passes the same behavioral
+  fixtures and the application is wired to the port.
+- SQLite stays on `better-sqlite3` until there is a measured reason to move it. The Node
+  API contract must not change.
+- The application stays local-first. Rust code runs locally; no new network calls.
+
+### napi-rs evaluation
+
+napi-rs is a good fit for Node-only surfaces: share sanitization, report persistence and
+CLI tooling. It cannot run in the browser, where DevProof currently performs analysis and
+redaction, so adopting it does not by itself move the client-side hot path. For the
+browser the options are `wasm32-unknown-unknown` (wasm-bindgen) or keeping TypeScript.
+
+Decision for Phase 1: prove the napi-rs toolchain with a minimal adapter crate and keep
+the browser path unchanged. Revisit WASM only after benchmarks show the Rust analysis
+core is worth shipping to the client.
+
+### Regex compatibility risk
+
+The existing detectors use JavaScript regex features, including lookbehind. Rust's
+`regex` crate does not support lookaround. The parity options are the `regress` crate
+(ECMAScript-compatible engine) or `fancy-regex`. This must be settled with a differential
+corpus before porting `lib/secrets.ts`.
+
+## 4. Migration phases
+
+| Phase | Scope | Gate |
+| --- | --- | --- |
+| 1 | Rust workspace, shared types + serialization | Rust contract tests replay TS-recorded fixtures |
+| 2 | Log parsing and analysis | Differential output on sample + generated corpus; benchmark |
+| 3 | Exception and stack-trace detection | Frame-level parity |
+| 4 | Timestamp and file-reference extraction | Parity across formats |
+| 5 | Repeated-error grouping | Key and ordering parity |
+| 6 | Secret scanning and custom patterns | Every detector's matches compared with TS |
+| 7 | Redaction, report generation, server share path | Redacted output byte parity |
+| 8 | Frontend review and improvement | No workflow regression; a11y improvements |
+| 9 | Security hardening and final validation | All suites, typecheck, lint if added, production build |
+
+Prioritization is measurement-driven. Parsing/scanning large logs is the first candidate
+because it is CPU-bound and operates on every line. UI formatting and storage helpers
+stay in TypeScript unless a benchmark proves otherwise.
+
+## 5. Benchmark strategy
+
+- Corpus: the sample logs, a 10x repetition, and a generated 20k-line section.
+- Measure TypeScript (Vitest/Node) and Rust release builds with the same inputs.
+- Report wall time and peak memory; no performance claim is published before a number
+  exists.
+- A module only moves if Rust shows a meaningful benefit or removes a real class of bug.
+
+## 6. Frontend plan (Unslop review)
+
+Preserve the identity: neutral zinc surfaces, one blue accent, mono labels, dense
+developer-tool feel. Do not replace it with generic AI-generated gradients and card soup.
+
+Observed improvements to make in Phase 8:
+
+- Typography floor: `text-[9px]`/`text-[10px]` is used for meaningful content in many
+  places; raise the floor and keep tiny type only for decorative metadata.
+- Consolidate the many one-off text sizes, paddings and badge styles into tokens.
+- Loading and error states exist but are inconsistent between workspace, report and
+  share panels; unify them.
+- The shared report page's edit action does not hydrate the report; make the workflow
+  honest.
+- Keep and extend the existing keyboard/ARIA work (skip link, dialog semantics, live
+  regions), and add a focus-visible audit.
+- Empty states should stay specific to DevProof, not generic "No data yet" cards.
+
+## 7. Git workflow
+
+- All work on `rust-rewrite`.
+- Logical commits: planning, workspace, core types, tests, integration.
+- No force-push and no direct commits to `main`.
+- A pull request is created only if the user asks for one.
+
+## 8. Phase 1 scope
+
+1. Cargo workspace under `rust/`.
+2. `devproof-core` with every shared type from `lib/types.ts`, serde field names matching
+   the JSON contracts exactly.
+3. JSON helpers and unit tests.
+4. TS-recorded contract fixtures and Rust replay tests.
+5. Minimal napi-rs adapter proving Node integration.
+6. No TypeScript module is deleted or changed in behavior.
