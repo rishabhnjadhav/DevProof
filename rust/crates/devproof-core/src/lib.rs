@@ -12,6 +12,7 @@
 pub mod analysis;
 pub mod js;
 pub mod json;
+pub mod matcher;
 pub mod types;
 
 pub use analysis::{
@@ -20,6 +21,7 @@ pub use analysis::{
     ANALYSIS_MAX_RELATED, ANALYSIS_MAX_REPEATED, ANALYSIS_MAX_WARNINGS,
 };
 pub use json::{from_json, to_json, to_json_pretty};
+pub use matcher::Matcher;
 pub use types::*;
 
 /// Version of the shared JSON contracts mirrored by this crate.
