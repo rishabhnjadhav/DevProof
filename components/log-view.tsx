@@ -67,7 +67,7 @@ export function LogView({
               )}
             >
               {showLineNumbers ? (
-                <span className="w-7 shrink-0 select-none pt-px text-right text-[10px] tabular-nums text-subtle/70">
+                <span className="w-7 shrink-0 select-none pt-px text-right text-[11px] tabular-nums text-subtle/70">
                   {lineNumber}
                 </span>
               ) : null}

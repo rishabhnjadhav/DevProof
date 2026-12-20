@@ -73,7 +73,7 @@ export function UploadDropzone({
                   remainingSections === 1 ? "" : "s"
                 } remaining`}
           </p>
-          <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-subtle">
+          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.06em] text-subtle">
             {ACCEPTED_FILE_EXTENSIONS.slice(0, 8).join(" · ")}
           </p>
         </div>

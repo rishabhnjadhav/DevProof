@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getReport } from "@/lib/server/db";
+import { getReportWithRust, loadRustCore } from "@/lib/server/rust-core";
 import type { SharedReportPayload } from "@/lib/types";
 import { CATEGORY_LABELS } from "@/lib/constants";
 
@@ -11,19 +12,13 @@ type SharedReportInfo = {
   payload: SharedReportPayload;
 };
 
-export default async function ReportPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ delete_token?: string }>;
-}) {
+export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { delete_token: deleteToken } = await searchParams;
 
   let reportInfo: SharedReportInfo | null = null;
   try {
-    const result = await getReport(id);
+    const rust = loadRustCore();
+    const result = rust ? getReportWithRust(rust, id) : getReport(id);
     if (!result) {
       notFound();
     }
@@ -55,7 +50,7 @@ export default async function ReportPage({
         <p className="mt-4 text-[11px] leading-relaxed text-muted">
           This shared report is no longer available (30-day TTL). Start a new report.
         </p>
-        <Link href="/workspace" className="mt-6 inline-flex text-[10px] text-accent hover:underline">
+        <Link href="/workspace" className="mt-6 inline-flex text-[11px] text-accent hover:underline">
           Start a new report
         </Link>
       </div>
@@ -73,11 +68,11 @@ export default async function ReportPage({
           <p className="text-[11px] text-subtle">
             Sanitized report ·{" "}
             {includeLogs ? (
-              <span className="font-mono text-[9px] tabular-nums text-foreground">
+              <span className="font-mono text-[10px] tabular-nums text-foreground">
                 logs included
               </span>
             ) : (
-              <span className="font-mono text-[9px] tabular-nums text-subtle">
+              <span className="font-mono text-[10px] tabular-nums text-subtle">
                 no logs
               </span>
             )}
@@ -86,12 +81,12 @@ export default async function ReportPage({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {sectionNames.map((name, index) => (
-            <span key={index} className="text-[9px] text-subtle">
+            <span key={index} className="text-[10px] text-subtle">
               {name}
             </span>
           ))}
           {includeLogs && sectionNames.length > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-2 px-2 py-0.5 text-[9px] text-muted">
+            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-2 px-2 py-0.5 text-[10px] text-muted">
               {sectionNames.length} section{sectionNames.length !== 1 ? "s" : ""}
             </span>
           ) : null}
@@ -107,23 +102,23 @@ export default async function ReportPage({
 
           <div className="grid gap-3 sm:grid-cols-2 mb-4">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.06em] text-subtle">Category</p>
+              <p className="text-[11px] uppercase tracking-[0.06em] text-subtle">Category</p>
               <p className="mt-1 font-mono text-[11px] text-foreground">{category}</p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.06em] text-subtle">Errors</p>
+              <p className="text-[11px] uppercase tracking-[0.06em] text-subtle">Errors</p>
               <p className="mt-1 font-mono text-[11px] text-foreground">{report.report.source.errorCount}</p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.06em] text-subtle">Warnings</p>
+              <p className="text-[11px] uppercase tracking-[0.06em] text-subtle">Warnings</p>
               <p className="mt-1 font-mono text-[11px] text-foreground">{report.report.source.warningCount}</p>
             </div>
           </div>
 
           {report.report.errorMessage.trim() && (
             <div className="mb-4 rounded-md border border-border bg-surface-2/50 p-3">
-              <p className="text-[10px] font-medium text-foreground">Error message</p>
-              <pre className="log-surface mt-1.5 max-h-32 overflow-auto whitespace-pre-wrap break-words p-2 text-[10px] text-muted">
+              <p className="text-[11px] font-medium text-foreground">Error message</p>
+              <pre className="log-surface mt-1.5 max-h-32 overflow-auto whitespace-pre-wrap break-words p-2 text-[11px] text-muted">
                 {report.report.errorMessage}
               </pre>
             </div>
@@ -131,8 +126,8 @@ export default async function ReportPage({
 
           {report.report.stackTrace.trim() && (
             <div className="mb-4 rounded-md border border-border bg-surface-2/50 p-3">
-              <p className="text-[10px] font-medium text-foreground">Stack trace</p>
-              <pre className="log-surface mt-1.5 max-h-52 overflow-auto whitespace-pre-wrap break-words p-2 text-[10px] text-muted">
+              <p className="text-[11px] font-medium text-foreground">Stack trace</p>
+              <pre className="log-surface mt-1.5 max-h-52 overflow-auto whitespace-pre-wrap break-words p-2 text-[11px] text-muted">
                 {report.report.stackTrace}
               </pre>
             </div>
@@ -140,7 +135,7 @@ export default async function ReportPage({
 
           {report.report.reproductionSteps.length > 0 && (
             <div className="mb-4">
-              <p className="text-[10px] font-medium text-foreground">Reproduction steps</p>
+              <p className="text-[11px] font-medium text-foreground">Reproduction steps</p>
               <ol className="mt-2 space-y-1.5">
                 {report.report.reproductionSteps.map((step: string, index: number) => (
                   <li key={index} className="text-[11px] leading-relaxed">
@@ -153,18 +148,18 @@ export default async function ReportPage({
 
           <div className="grid gap-3 mb-4 sm:grid-cols-2">
             <div>
-              <p className="text-[10px] font-medium text-foreground">Expected</p>
+              <p className="text-[11px] font-medium text-foreground">Expected</p>
               <p className="mt-1 leading-relaxed text-muted">{report.report.expectedBehavior || "_Not provided._"}</p>
             </div>
             <div>
-              <p className="text-[10px] font-medium text-foreground">Actual</p>
+              <p className="text-[11px] font-medium text-foreground">Actual</p>
               <p className="mt-1 leading-relaxed text-muted">{report.report.actualBehavior || "_Not provided._"}</p>
             </div>
           </div>
 
           {Object.values(report.report.environment).some((v) => v.trim().length > 0) && (
             <div className="mb-4">
-              <p className="text-[10px] font-medium text-foreground">Environment</p>
+              <p className="text-[11px] font-medium text-foreground">Environment</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {[
                   { key: "os" as const, label: "OS" },
@@ -175,9 +170,9 @@ export default async function ReportPage({
                   { key: "dependencies" as const, label: "Dependencies" },
                 ].map((field) => (
                   <div key={field.key} className="flex items-start gap-1">
-                    <span className="text-[9px] text-subtle">{field.label}:</span>
+                    <span className="text-[10px] text-subtle">{field.label}:</span>
                     <span
-                      className="font-mono text-[10px] text-foreground break-all"
+                      className="font-mono text-[11px] text-foreground break-all"
                       title={report.report.environment[field.key]}
                     >
                       {report.report.environment[field.key] || "_Not provided._"}
@@ -190,24 +185,24 @@ export default async function ReportPage({
 
           {report.report.notes.trim() && (
             <div className="mb-4">
-              <p className="text-[10px] font-medium text-foreground">Notes</p>
+              <p className="text-[11px] font-medium text-foreground">Notes</p>
               <p className="mt-1 leading-relaxed text-muted">{report.report.notes}</p>
             </div>
           )}
 
           {includeLogs && logs.length > 0 && (
             <div className="mb-4">
-              <p className="text-[10px] font-medium text-foreground">Redacted logs</p>
+              <p className="text-[11px] font-medium text-foreground">Redacted logs</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 {logs.map((log, index) => (
                   <div key={index} className="bg-surface p-3 rounded-md border border-border">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[10px] font-medium text-foreground">{log.name || `Log ${index + 1}`}</span>
-                      <span className="text-[9px] text-muted">
+                      <span className="text-[11px] font-medium text-foreground">{log.name || `Log ${index + 1}`}</span>
+                      <span className="text-[10px] text-muted">
                         {log.redactions} redaction{log.redactions !== 1 ? "s" : ""}
                       </span>
                     </div>
-                    <pre className="log-surface mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap break-words p-2 text-[10px] text-muted">
+                    <pre className="log-surface mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap break-words p-2 text-[11px] text-muted">
                       {log.content}
                     </pre>
                   </div>
@@ -217,11 +212,11 @@ export default async function ReportPage({
           )}
 
           <div className="mt-4 rounded-md border border-border bg-surface-2/40 p-3">
-            <p className="text-[10px] text-muted">
+            <p className="text-[11px] text-muted">
               {detected} sensitive value{detected === 1 ? "" : "s"} detected; {redactions} redacted{" "}
               {kept > 0 ? `and ${kept} kept as false positives` : "•••"}.
             </p>
-            <p className="text-[9px] text-subtle mt-1">
+            <p className="text-[10px] text-subtle mt-1">
               Automated detection is best-effort. Review before acting on this report.
             </p>
           </div>
@@ -230,12 +225,12 @@ export default async function ReportPage({
             report.report.summary?.trim().length === 0 ||
             report.report.expectedBehavior?.trim().length === 0 ||
             report.report.actualBehavior?.trim().length === 0) && (
-            <div className="mt-3 rounded-md border border-warning/20 bg-warning-soft p-3 text-[9px] leading-relaxed text-warning">
+            <div className="mt-3 rounded-md border border-warning/20 bg-warning-soft p-3 text-[10px] leading-relaxed text-warning">
               <p className="flex items-start gap-1.5">
                 <span className="mt-0.5 size-2.5 shrink-0 rounded-full bg-warning/20 text-warning" aria-hidden />
                 <span>Some required information is missing from this report.</span>
               </p>
-              <p className="mt-1 text-[9px] text-subtle">
+              <p className="mt-1 text-[10px] text-subtle">
                 The export marks missing fields instead of inventing them.
               </p>
             </div>
@@ -246,19 +241,19 @@ export default async function ReportPage({
               href="/workspace"
               className="flex-1 flex items-center justify-center rounded-md border border-border bg-surface px-4 py-2.5 text-[11px] font-medium text-foreground hover:bg-surface-2 transition-colors"
             >
-              <span className="mr-2">←</span> Edit this report
+              <span className="mr-2">←</span> Open workspace
             </Link>
           </div>
         </div>
       </section>
 
-      <footer className="mt-6 flex flex-col lg:flex-row gap-3 text-[10px] text-subtle">
+      <footer className="mt-6 flex flex-col lg:flex-row gap-3 text-[11px] text-subtle">
         <p>Secret detection is best-effort. Always review a report before sharing it.</p>
         <Link
           href={`/r/${id}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 text-[10px] text-accent hover:underline"
+          className="flex items-center gap-1.5 text-[11px] text-accent hover:underline"
         >
           Open report in new tab
           <ExternalLink className="size-3" aria-hidden />

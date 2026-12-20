@@ -65,8 +65,8 @@ export function HeroDemo() {
           <span className="size-2 rounded-full bg-danger/50" aria-hidden />
           <span className="size-2 rounded-full bg-warning/50" aria-hidden />
           <span className="size-2 rounded-full bg-success/50" aria-hidden />
-          <span className="ml-2 font-mono text-[10px] text-subtle">devproof / sample-analysis</span>
-          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-subtle">
+          <span className="ml-2 font-mono text-[11px] text-subtle">devproof / sample-analysis</span>
+          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-subtle">
             <span className="size-1.5 rounded-full bg-success" aria-hidden />
             local
           </span>
@@ -95,14 +95,14 @@ export function HeroDemo() {
             >
               {item.label}
               {item.count !== null ? (
-                <span className="rounded-full bg-surface-2 px-1.5 text-[9px] tabular-nums text-muted">{item.count}</span>
+                <span className="rounded-full bg-surface-2 px-1.5 text-[10px] tabular-nums text-muted">{item.count}</span>
               ) : null}
               {tab === item.id ? (
                 <span className="absolute inset-x-2 -bottom-px h-px bg-accent" aria-hidden />
               ) : null}
             </button>
           ))}
-          <span className="ml-auto pr-1 font-mono text-[9px] uppercase tracking-[0.08em] text-subtle">
+          <span className="ml-auto pr-1 font-mono text-[10px] uppercase tracking-[0.08em] text-subtle">
             {sections.length} sections · {analysis.totalLines} line{analysis.totalLines === 1 ? "" : "s"}
           </span>
         </div>
@@ -118,7 +118,7 @@ export function HeroDemo() {
                 className="max-h-[252px] border-0 bg-surface-2/60"
                 label="Raw sample log"
               />
-              <div className="mt-2 flex items-center justify-between px-1 text-[10px] text-subtle">
+              <div className="mt-2 flex items-center justify-between px-1 text-[11px] text-subtle">
                 <span>orders-api.log · sample data, not real credentials</span>
                 <span className="font-mono">
                   {Math.min(apiSection.content.split(/\r?\n/).length, 15)} of {apiSection.content.split(/\r?\n/).length} lines
@@ -137,7 +137,7 @@ export function HeroDemo() {
                     { label: "Frames", value: analysis.frames.length, icon: FileCode2, tone: "neutral" as const },
                   ].map((stat) => (
                     <div key={stat.label} className="rounded-md border border-border bg-surface-2/50 px-2.5 py-2">
-                      <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.08em] text-subtle">
+                      <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.08em] text-subtle">
                         <stat.icon className="size-3" aria-hidden />
                         {stat.label}
                       </div>
@@ -149,35 +149,35 @@ export function HeroDemo() {
                 </div>
                 {primary ? (
                   <div className="rounded-md border border-danger/20 bg-danger-soft/60 p-2.5">
-                    <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.08em] text-danger">
+                    <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.08em] text-danger">
                       <CircleAlert className="size-3" aria-hidden />
                       Primary error · {primary.sectionName} line {primary.line}
                     </div>
                     <p className="mt-1 truncate font-mono text-[11px] text-foreground">{primary.message}</p>
-                    <p className="mt-1 font-mono text-[10px] text-subtle">
+                    <p className="mt-1 font-mono text-[11px] text-subtle">
                       {primary.exceptionType ?? "Error"} · {pluralize(primary.frameCount, "frame")}
                     </p>
                   </div>
                 ) : null}
                 <div className="rounded-md border border-border bg-surface-2/50 p-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.08em] text-subtle">
+                    <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.08em] text-subtle">
                       <Fingerprint className="size-3" aria-hidden />
                       Sensitive values
                     </div>
-                    <span className="text-[10px] tabular-nums text-muted">{scan.total} found</span>
+                    <span className="text-[11px] tabular-nums text-muted">{scan.total} found</span>
                   </div>
                   <ul className="mt-1.5 space-y-1">
                     {topSecrets.map((secret) => (
-                      <li key={secret.id} className="flex items-center gap-2 text-[10px]">
+                      <li key={secret.id} className="flex items-center gap-2 text-[11px]">
                         <Check className="size-3 shrink-0 text-success" aria-hidden />
                         <span className="min-w-0 flex-1 truncate text-muted">{secret.patternName}</span>
-                        <code className="truncate font-mono text-[10px] text-subtle">{secret.masked}</code>
+                        <code className="truncate font-mono text-[11px] text-subtle">{secret.masked}</code>
                       </li>
                     ))}
                   </ul>
                   {scan.total > topSecrets.length ? (
-                    <p className="mt-1 text-[10px] text-subtle">+{scan.total - topSecrets.length} more, reviewed individually</p>
+                    <p className="mt-1 text-[11px] text-subtle">+{scan.total - topSecrets.length} more, reviewed individually</p>
                   ) : null}
                 </div>
               </div>
@@ -189,7 +189,7 @@ export function HeroDemo() {
           {tab === "sanitized" ? (
             analyzed ? (
               <div>
-                <div className="mb-2 flex items-center gap-2 rounded-md border border-success/20 bg-success-soft/60 px-2.5 py-1.5 text-[10px] text-success">
+                <div className="mb-2 flex items-center gap-2 rounded-md border border-success/20 bg-success-soft/60 px-2.5 py-1.5 text-[11px] text-success">
                   <ShieldCheck className="size-3.5" aria-hidden />
                   {redacted.summary.redacted} values replaced · original logs stay in the browser
                 </div>
@@ -235,7 +235,7 @@ export function HeroDemo() {
               </button>
             </>
           )}
-          <span className="ml-auto hidden items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-subtle sm:flex">
+          <span className="ml-auto hidden items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-subtle sm:flex">
             <ScanSearch className="size-3" aria-hidden />
             real analysis · no upload
           </span>

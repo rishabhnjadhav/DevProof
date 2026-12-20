@@ -28,7 +28,7 @@ export function RedactionPanel({
           <Fingerprint className="size-3.5 text-accent" aria-hidden />
           <h2 className="text-xs font-semibold text-foreground">Redaction</h2>
         </div>
-        <Badge variant={summary.kept > 0 ? "warning" : "success"} className="px-1.5 py-0 text-[9px]">
+        <Badge variant={summary.kept > 0 ? "warning" : "success"} className="px-1.5 py-0 text-[10px]">
           {summary.kept > 0 ? `${summary.kept} kept` : "reviewed"}
         </Badge>
       </div>
@@ -41,19 +41,19 @@ export function RedactionPanel({
             { label: "Kept", value: summary.kept, tone: summary.kept > 0 ? "text-warning" : "text-muted" },
           ].map((stat) => (
             <div key={stat.label} className="bg-surface px-2 py-1.5 text-center">
-              <p className="text-[8.5px] uppercase tracking-[0.06em] text-subtle">{stat.label}</p>
+              <p className="text-[10px] uppercase tracking-[0.06em] text-subtle">{stat.label}</p>
               <p className={`mt-0.5 text-sm font-semibold tabular-nums ${stat.tone}`}>{stat.value}</p>
             </div>
           ))}
         </div>
 
-        <p className="mt-2 text-[10px] leading-relaxed text-muted">
+        <p className="mt-2 text-[11px] leading-relaxed text-muted">
           {pluralize(sectionCount, "log section")} scanned. Exports include the sanitized text with placeholders.
           Report fields are re-scanned separately at export and publish time.
         </p>
 
         {fieldRedactions > 0 ? (
-          <p className="mt-2 rounded-md border border-accent/20 bg-accent-soft px-2.5 py-1.5 text-[10px] leading-relaxed text-accent">
+          <p className="mt-2 rounded-md border border-accent/20 bg-accent-soft px-2.5 py-1.5 text-[11px] leading-relaxed text-accent">
             {pluralize(fieldRedactions, "sensitive value")} will also be redacted from report fields.
           </p>
         ) : null}
@@ -65,7 +65,7 @@ export function RedactionPanel({
               {categories.map(([category, count]) => (
                 <span
                   key={category}
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-2 px-1.5 py-0.5 text-[9px] text-muted"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-2 px-1.5 py-0.5 text-[10px] text-muted"
                 >
                   {SECRET_CATEGORY_LABELS[category as SecretCategory] ?? category}
                   <span className="tabular-nums text-subtle">{count}</span>
@@ -80,7 +80,7 @@ export function RedactionPanel({
             <p className="mono-label mb-1.5">Placeholders</p>
             <ul className="space-y-1">
               {placeholders.map((entry) => (
-                <li key={entry.placeholder} className="flex items-center justify-between gap-2 text-[9px]">
+                <li key={entry.placeholder} className="flex items-center justify-between gap-2 text-[10px]">
                   <code className="truncate rounded border border-border bg-surface-2 px-1 py-0.5 font-mono text-accent">
                     {entry.placeholder}
                   </code>
@@ -94,7 +94,7 @@ export function RedactionPanel({
         {scanIssues.length > 0 ? (
           <div className="mt-3 rounded-md border border-warning/25 bg-warning-soft px-2.5 py-2">
             {scanIssues.map((issue) => (
-              <p key={issue} className="flex items-start gap-1.5 text-[9.5px] leading-relaxed text-warning">
+              <p key={issue} className="flex items-start gap-1.5 text-[10px] leading-relaxed text-warning">
                 <TriangleAlert className="mt-0.5 size-3 shrink-0" aria-hidden />
                 {issue}
               </p>
@@ -105,12 +105,12 @@ export function RedactionPanel({
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
           <Link
             href="/workspace"
-            className="inline-flex items-center gap-1 text-[10px] text-accent hover:underline"
+            className="inline-flex items-center gap-1 text-[11px] text-accent hover:underline"
           >
             Review detections
             <ArrowUpRight className="size-3" aria-hidden />
           </Link>
-          <span className="ml-auto inline-flex items-center gap-1 text-[9px] text-subtle">
+          <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-subtle">
             <ShieldCheck className="size-3" aria-hidden />
             best-effort detection
           </span>

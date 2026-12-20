@@ -22,7 +22,7 @@ export function Badge({ className, variant = "neutral", mono, ...props }: BadgeP
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-5",
-        mono && "font-mono text-[10px] uppercase tracking-[0.06em]",
+        mono && "font-mono text-[11px] uppercase tracking-[0.06em]",
         VARIANTS[variant],
         className,
       )}

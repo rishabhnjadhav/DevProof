@@ -1,6 +1,11 @@
 import { deleteReport, getReport } from "@/lib/server/db";
 import { errorResponse, jsonResponse } from "@/lib/server/http";
 import { rateLimit, rateLimitKey } from "@/lib/server/rate-limit";
+import {
+  deleteReportWithRust,
+  getReportWithRust,
+  loadRustCore,
+} from "@/lib/server/rust-core";
 import { deleteTokenSchema, reportIdSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
@@ -25,7 +30,8 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
   }
 
   try {
-    const report = getReport(parsedId.data);
+    const rust = loadRustCore();
+    const report = rust ? getReportWithRust(rust, parsedId.data) : getReport(parsedId.data);
     if (!report) {
       return errorResponse(404, "not_found", "This report does not exist or has expired.");
     }
@@ -62,7 +68,10 @@ export async function DELETE(request: Request, context: RouteContext): Promise<R
   }
 
   try {
-    const result = deleteReport(parsedId.data, parsedToken.data);
+    const rust = loadRustCore();
+    const result = rust
+      ? deleteReportWithRust(rust, parsedId.data, parsedToken.data)
+      : deleteReport(parsedId.data, parsedToken.data);
     if (result === "deleted") return jsonResponse({ deleted: true });
     if (result === "forbidden") {
       return errorResponse(403, "forbidden", "The deletion key is not valid for this report.");

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   Check,
@@ -26,7 +26,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { analyzeLogs } from "@/lib/analysis";
+import { analyzeLogsWithFallback, preloadWasmAnalysis, wasmAnalysisEnabled } from "@/lib/wasm/analysis";
 import { CATEGORY_DESCRIPTIONS, CATEGORY_LABELS } from "@/lib/constants";
 import { BUG_CATEGORIES } from "@/lib/types";
 import { sanitizeReportFields, type ExportInput } from "@/lib/export";
@@ -116,7 +116,11 @@ export function ReportClient() {
     [sections],
   );
 
-  const createFromLogs = () => {
+  useEffect(() => {
+    if (wasmAnalysisEnabled()) void preloadWasmAnalysis();
+  }, []);
+
+  const createFromLogs = async () => {
     if (contentSections.length === 0) {
       toast({
         title: "No log content",
@@ -125,7 +129,7 @@ export function ReportClient() {
       });
       return;
     }
-    const nextAnalysis = analyzeLogs(sections);
+    const nextAnalysis = (await analyzeLogsWithFallback(sections)).analysis;
     const nextScan = scanSecrets(sections, settings.redaction);
     const nextRedaction = redactSections(contentSections, nextScan.matches, decisions);
     const nextReport = createReportDraft(nextAnalysis, contentSections, nextRedaction.summary);
@@ -138,7 +142,7 @@ export function ReportClient() {
     });
   };
 
-  const rebuild = () => {
+  const rebuild = async () => {
     if (!report) return;
     if (contentSections.length === 0) {
       setConfirmRebuild(false);
@@ -149,7 +153,7 @@ export function ReportClient() {
       });
       return;
     }
-    const nextAnalysis = analyzeLogs(sections);
+    const nextAnalysis = (await analyzeLogsWithFallback(sections)).analysis;
     const nextScan = scanSecrets(sections, settings.redaction);
     const nextRedaction = redactSections(contentSections, nextScan.matches, decisions);
     const fresh = createReportDraft(nextAnalysis, contentSections, nextRedaction.summary);
@@ -282,6 +286,7 @@ export function ReportClient() {
   if (!report) {
     return (
       <div className="mx-auto max-w-[920px] px-5 py-16">
+        <h1 className="sr-only">Report editor</h1>
         <EmptyState
           icon={<FileText className="size-5" aria-hidden />}
           title="No report draft yet"
@@ -333,12 +338,12 @@ export function ReportClient() {
             <Link href="/workspace" className="mono-label hover:text-muted">
               Workspace
             </Link>
-            <span className="text-[10px] text-subtle" aria-hidden>
+            <span className="text-[11px] text-subtle" aria-hidden>
               /
             </span>
             <p className="mono-label">Report editor</p>
             <span className="size-0.5 rounded-full bg-subtle" aria-hidden />
-            <span className="inline-flex items-center gap-1.5 text-[10px] text-subtle" aria-live="polite">
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-subtle" aria-live="polite">
               <span
                 className={cn(
                   "size-1.5 rounded-full",
@@ -429,7 +434,7 @@ export function ReportClient() {
                 analyzed {new Date(report.source.analyzedAt).toLocaleDateString("en-US")}
               </Badge>
               {report.source.sectionNames.length > 0 ? (
-                <span className="min-w-0 truncate text-[10px] text-subtle">
+                <span className="min-w-0 truncate text-[11px] text-subtle">
                   from {report.source.sectionNames.join(", ")}
                 </span>
               ) : null}
@@ -506,7 +511,7 @@ export function ReportClient() {
                   rows={5}
                   maxLength={12_000}
                   spellCheck={false}
-                  className="font-mono text-[11.5px] leading-relaxed"
+                  className="font-mono text-[12px] leading-relaxed"
                   placeholder="No error message was detected in the supplied logs."
                 />
               </Field>
@@ -526,7 +531,7 @@ export function ReportClient() {
                   rows={5}
                   maxLength={50_000}
                   spellCheck={false}
-                  className="font-mono text-[11.5px] leading-relaxed"
+                  className="font-mono text-[12px] leading-relaxed"
                   placeholder="No recognizable stack trace was detected in the supplied logs."
                 />
               </Field>
@@ -556,13 +561,13 @@ export function ReportClient() {
               {report.reproductionSteps.length === 0 ? (
                 <div className="mt-2 rounded-md border border-dashed border-border bg-surface-2/30 px-3 py-4 text-center">
                   <p className="text-[11px] text-muted">No reproduction steps yet.</p>
-                  <p className="mt-0.5 text-[10px] text-subtle">Exports will mark this required field as missing.</p>
+                  <p className="mt-0.5 text-[11px] text-subtle">Exports will mark this required field as missing.</p>
                 </div>
               ) : (
                 <ol className="mt-2 space-y-2">
                   {report.reproductionSteps.map((step: string, index: number) => (
                     <li key={index} className="flex items-start gap-2">
-                      <span className="mt-2.5 w-4 shrink-0 text-right font-mono text-[10px] tabular-nums text-subtle">
+                      <span className="mt-2.5 w-4 shrink-0 text-right font-mono text-[11px] tabular-nums text-subtle">
                         {index + 1}
                       </span>
                       <Textarea
@@ -637,7 +642,7 @@ export function ReportClient() {
             <div>
               <div className="flex items-baseline justify-between gap-3">
                 <p className="text-xs font-medium text-foreground">Environment</p>
-                <span className="text-[10px] text-subtle">Optional, but often decisive</span>
+                <span className="text-[11px] text-subtle">Optional, but often decisive</span>
               </div>
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
                 <Field label="Operating system" htmlFor="env-os">
@@ -736,7 +741,7 @@ export function ReportClient() {
             {report.includeLogs ? (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[10px] text-subtle">
+                  <p className="text-[11px] text-subtle">
                     {includedSections.length} of {redaction.sections.filter((section) => section.content.trim()).length} sections
                     selected
                   </p>
@@ -758,7 +763,7 @@ export function ReportClient() {
                 {redaction.sections.length === 0 ? (
                   <div className="rounded-md border border-dashed border-border bg-surface-2/30 px-3 py-4 text-center">
                     <p className="text-[11px] text-muted">No log sections in the workspace.</p>
-                    <Link href="/workspace" className="mt-1 inline-flex text-[10px] text-accent hover:underline">
+                    <Link href="/workspace" className="mt-1 inline-flex text-[11px] text-accent hover:underline">
                       Add logs in the workspace
                     </Link>
                   </div>
@@ -784,24 +789,24 @@ export function ReportClient() {
                                 <p className="min-w-0 truncate text-[11px] font-medium text-foreground">
                                   {section.name}
                                 </p>
-                                <Badge variant="outline" className="px-1.5 py-0 text-[9px]">
+                                <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
                                   {pluralize(lineCount, "line")}
                                 </Badge>
                                 <Badge
                                   variant={section.redactions > 0 ? "accent" : "outline"}
-                                  className="px-1.5 py-0 text-[9px]"
+                                  className="px-1.5 py-0 text-[10px]"
                                 >
                                   {pluralize(section.redactions, "redaction")}
                                 </Badge>
                                 {empty ? (
-                                  <Badge variant="warning" className="px-1.5 py-0 text-[9px]">
+                                  <Badge variant="warning" className="px-1.5 py-0 text-[10px]">
                                     empty
                                   </Badge>
                                 ) : null}
                               </div>
                               {!empty ? (
                                 <details className="group mt-1">
-                                  <summary className="flex cursor-pointer list-none items-center gap-1 text-[9px] text-accent hover:underline [&::-webkit-details-marker]:hidden">
+                                  <summary className="flex cursor-pointer list-none items-center gap-1 text-[10px] text-accent hover:underline [&::-webkit-details-marker]:hidden">
                                     <ChevronDown
                                       className="size-3 transition-transform group-open:rotate-180"
                                       aria-hidden
@@ -826,7 +831,7 @@ export function ReportClient() {
                 )}
 
                 {includedSections.length === 0 ? (
-                  <p className="rounded-md border border-warning/25 bg-warning-soft px-2.5 py-2 text-[10px] leading-relaxed text-warning">
+                  <p className="rounded-md border border-warning/25 bg-warning-soft px-2.5 py-2 text-[11px] leading-relaxed text-warning">
                     No sections are selected. The report can still be exported, but it will state that no logs were
                     selected.
                   </p>
@@ -835,18 +840,18 @@ export function ReportClient() {
             ) : (
               <div className="rounded-md border border-border bg-surface-2/40 px-3 py-3">
                 <p className="text-[11px] text-muted">Logs are excluded from this report.</p>
-                <p className="mt-0.5 text-[10px] leading-relaxed text-subtle">
+                <p className="mt-0.5 text-[11px] leading-relaxed text-subtle">
                   The export and any shared copy will say that logs were excluded by the author.
                 </p>
               </div>
             )}
 
             <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-              <Link href="/workspace" className="inline-flex items-center gap-1 text-[10px] text-accent hover:underline">
+              <Link href="/workspace" className="inline-flex items-center gap-1 text-[11px] text-accent hover:underline">
                 Review secret decisions
                 <ArrowRight className="size-3" aria-hidden />
               </Link>
-              <span className="ml-auto inline-flex items-center gap-1 text-[9px] text-subtle">
+              <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-subtle">
                 <Check className="size-3" aria-hidden />
                 sanitized text only
               </span>
@@ -932,7 +937,7 @@ function Panel({
           <h2 id={`${id}-heading`} className="text-sm font-semibold text-foreground">
             {title}
           </h2>
-          <p className="mt-0.5 text-[10.5px] leading-relaxed text-subtle">{description}</p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-subtle">{description}</p>
         </div>
       </div>
       <div className="space-y-4 p-4">{children}</div>
@@ -942,7 +947,13 @@ function Panel({
 
 function ReportSkeleton() {
   return (
-    <div className="mx-auto max-w-[1240px] px-5 py-10" aria-busy="true" aria-label="Loading report editor">
+    <div
+      className="mx-auto max-w-[1240px] px-5 py-10"
+      role="status"
+      aria-busy="true"
+      aria-label="Loading report editor"
+    >
+      <span className="sr-only">Loading report editor…</span>
       <div className="h-3 w-32 animate-pulse rounded bg-surface-2" />
       <div className="mt-4 h-9 w-96 max-w-full animate-pulse rounded bg-surface-2" />
       <div className="mt-3 h-4 w-[34rem] max-w-full animate-pulse rounded bg-surface-2" />

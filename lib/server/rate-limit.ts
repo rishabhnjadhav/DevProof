@@ -46,11 +46,28 @@ export function rateLimit(key: string, limit: number, windowMs: number): RateLim
   };
 }
 
+/**
+ * Best-effort client address for rate-limit keys.
+ *
+ * `X-Forwarded-For` is a comma-separated chain that each proxy appends to. The
+ * leftmost entry is supplied by the client and is spoofable; the rightmost
+ * entry is the address observed by the nearest proxy. We therefore use the
+ * rightmost entry. Deployments with several proxies in front of the app should
+ * strip inbound XFF at the edge; otherwise every hop must be accounted for.
+ *
+ * Without a proxy, any XFF header is client-controlled and cannot be trusted.
+ * The limiter is still useful in that topology only as a global bucket, which
+ * is why the in-memory per-IP design assumes a trusted reverse proxy.
+ */
 export function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first.slice(0, 100);
+    const entries = forwarded
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+    const nearest = entries.at(-1);
+    if (nearest) return nearest.slice(0, 100);
   }
   const realIp = request.headers.get("x-real-ip")?.trim();
   if (realIp) return realIp.slice(0, 100);

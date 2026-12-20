@@ -37,7 +37,7 @@ export function ReadinessPanel({
           <ListChecks className="size-3.5 text-accent" aria-hidden />
           <h2 className="text-xs font-semibold text-foreground">Report readiness</h2>
         </div>
-        <span className="font-mono text-[9px] tabular-nums text-subtle">
+        <span className="font-mono text-[10px] tabular-nums text-subtle">
           {completeRequired}/{required.length} required
         </span>
       </div>
@@ -57,7 +57,7 @@ export function ReadinessPanel({
           />
         </div>
 
-        <p className="mt-2 text-[10px] leading-relaxed text-muted">
+        <p className="mt-2 text-[11px] leading-relaxed text-muted">
           {missingRequired === 0
             ? "Every required field is complete. Optional details still make the report easier to act on."
             : `${pluralize(missingRequired, "required field")} still missing. Click a field below to jump to it.`}
@@ -91,26 +91,26 @@ export function ReadinessPanel({
                         onFieldSelect(item.key);
                       }}
                       className={cn(
-                        "block min-w-0 truncate text-[10.5px] leading-snug text-foreground hover:underline",
+                        "block min-w-0 truncate text-[11px] leading-snug text-foreground hover:underline",
                         item.complete ? "text-muted" : "text-foreground",
                       )}
                     >
                       {item.label}
-                      <span className="ml-1 text-[8px] uppercase tracking-[0.06em] text-subtle">required</span>
+                      <span className="ml-1 text-[10px] uppercase tracking-[0.06em] text-subtle">required</span>
                     </a>
                   ) : (
                     <p
                       className={cn(
-                        "text-[10.5px] leading-snug",
+                        "text-[11px] leading-snug",
                         item.complete ? "text-muted" : item.required ? "text-foreground" : "text-subtle",
                       )}
                     >
                       {item.label}
-                      {item.required ? <span className="ml-1 text-[8px] uppercase tracking-[0.06em] text-subtle">required</span> : null}
+                      {item.required ? <span className="ml-1 text-[10px] uppercase tracking-[0.06em] text-subtle">required</span> : null}
                     </p>
                   )}
                   {!item.complete && item.detail ? (
-                    <p className="mt-0.5 text-[9.5px] leading-relaxed text-subtle">{item.detail}</p>
+                    <p className="mt-0.5 text-[10px] leading-relaxed text-subtle">{item.detail}</p>
                   ) : null}
                 </div>
               </li>
@@ -119,7 +119,7 @@ export function ReadinessPanel({
         </ul>
 
         {missingRequired > 0 ? (
-          <p className="mt-3 flex items-start gap-1.5 rounded-md border border-warning/20 bg-warning-soft px-2.5 py-2 text-[9.5px] leading-relaxed text-warning">
+          <p className="mt-3 flex items-start gap-1.5 rounded-md border border-warning/20 bg-warning-soft px-2.5 py-2 text-[10px] leading-relaxed text-warning">
             <AlertTriangle className="mt-0.5 size-3 shrink-0" aria-hidden />
             Exports will list these fields under “Missing information”.
           </p>

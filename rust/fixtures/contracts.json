@@ -1,0 +1,1542 @@
+{
+  "analysis": {
+    "version": 1,
+    "analyzedAt": "2026-01-01T00:00:00.000Z",
+    "signature": "sample-api:1282:07e7f117|sample-worker:703:00076eb9",
+    "totalLines": 31,
+    "totalBytes": 1985,
+    "sections": [
+      {
+        "sectionId": "sample-api",
+        "name": "orders-api.log",
+        "lineCount": 19,
+        "bytes": 1282,
+        "errorCount": 5,
+        "warningCount": 1,
+        "timestampCount": 9,
+        "frameCount": 6,
+        "levels": {
+          "fatal": 0,
+          "error": 3,
+          "warn": 1,
+          "info": 4,
+          "debug": 1,
+          "trace": 0,
+          "unknown": 10
+        },
+        "primaryError": "POST /v1/orders failed",
+        "stackTrace": "2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)"
+      },
+      {
+        "sectionId": "sample-worker",
+        "name": "worker.log",
+        "lineCount": 12,
+        "bytes": 703,
+        "errorCount": 5,
+        "warningCount": 2,
+        "timestampCount": 6,
+        "frameCount": 4,
+        "levels": {
+          "fatal": 0,
+          "error": 3,
+          "warn": 2,
+          "info": 1,
+          "debug": 0,
+          "trace": 0,
+          "unknown": 6
+        },
+        "primaryError": "job 8812 failed",
+        "stackTrace": "2026-11-24T09:42:02.334Z ERROR [worker] job 8812 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)"
+      }
+    ],
+    "errors": [
+      {
+        "id": "sample-api:e:5",
+        "sectionId": "sample-api",
+        "sectionName": "orders-api.log",
+        "line": 5,
+        "level": "error",
+        "message": "POST /v1/orders failed",
+        "raw": "2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed",
+        "timestamp": "2026-11-24T09:41:15.441Z",
+        "frameCount": 3,
+        "stack": "2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)"
+      },
+      {
+        "id": "sample-api:e:6",
+        "sectionId": "sample-api",
+        "sectionName": "orders-api.log",
+        "line": 6,
+        "level": "error",
+        "message": "Cannot read properties of undefined (reading 'total')",
+        "raw": "TypeError: Cannot read properties of undefined (reading 'total')",
+        "exceptionType": "TypeError",
+        "frameCount": 3,
+        "stack": "TypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)"
+      },
+      {
+        "id": "sample-api:e:11",
+        "sectionId": "sample-api",
+        "sectionName": "orders-api.log",
+        "line": 11,
+        "level": "error",
+        "message": "token refresh failed: 401 Unauthorized",
+        "raw": "2026-11-24T09:41:15.901Z ERROR [auth] token refresh failed: 401 Unauthorized",
+        "timestamp": "2026-11-24T09:41:15.901Z",
+        "frameCount": 0
+      },
+      {
+        "id": "sample-api:e:13",
+        "sectionId": "sample-api",
+        "sectionName": "orders-api.log",
+        "line": 13,
+        "level": "error",
+        "message": "POST /v1/orders failed",
+        "raw": "2026-11-24T09:41:16.010Z ERROR [api] POST /v1/orders failed",
+        "timestamp": "2026-11-24T09:41:16.010Z",
+        "frameCount": 3,
+        "stack": "2026-11-24T09:41:16.010Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)"
+      },
+      {
+        "id": "sample-api:e:14",
+        "sectionId": "sample-api",
+        "sectionName": "orders-api.log",
+        "line": 14,
+        "level": "error",
+        "message": "Cannot read properties of undefined (reading 'total')",
+        "raw": "TypeError: Cannot read properties of undefined (reading 'total')",
+        "exceptionType": "TypeError",
+        "frameCount": 3,
+        "stack": "TypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)"
+      },
+      {
+        "id": "sample-worker:e:2",
+        "sectionId": "sample-worker",
+        "sectionName": "worker.log",
+        "line": 2,
+        "level": "error",
+        "message": "job 8812 failed",
+        "raw": "2026-11-24T09:42:02.334Z ERROR [worker] job 8812 failed",
+        "timestamp": "2026-11-24T09:42:02.334Z",
+        "frameCount": 2,
+        "stack": "2026-11-24T09:42:02.334Z ERROR [worker] job 8812 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)"
+      },
+      {
+        "id": "sample-worker:e:3",
+        "sectionId": "sample-worker",
+        "sectionName": "worker.log",
+        "line": 3,
+        "level": "error",
+        "message": "Cannot read properties of undefined (reading 'total')",
+        "raw": "TypeError: Cannot read properties of undefined (reading 'total')",
+        "exceptionType": "TypeError",
+        "frameCount": 2,
+        "stack": "TypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)"
+      },
+      {
+        "id": "sample-worker:e:7",
+        "sectionId": "sample-worker",
+        "sectionName": "worker.log",
+        "line": 7,
+        "level": "error",
+        "message": "job 8813 failed",
+        "raw": "2026-11-24T09:42:03.012Z ERROR [worker] job 8813 failed",
+        "timestamp": "2026-11-24T09:42:03.012Z",
+        "frameCount": 2,
+        "stack": "2026-11-24T09:42:03.012Z ERROR [worker] job 8813 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:03.340Z ERROR [redis] command timed out after 2000ms"
+      },
+      {
+        "id": "sample-worker:e:8",
+        "sectionId": "sample-worker",
+        "sectionName": "worker.log",
+        "line": 8,
+        "level": "error",
+        "message": "Cannot read properties of undefined (reading 'total')",
+        "raw": "TypeError: Cannot read properties of undefined (reading 'total')",
+        "exceptionType": "TypeError",
+        "frameCount": 2,
+        "stack": "TypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:03.340Z ERROR [redis] command timed out after 2000ms"
+      },
+      {
+        "id": "sample-worker:e:11",
+        "sectionId": "sample-worker",
+        "sectionName": "worker.log",
+        "line": 11,
+        "level": "error",
+        "message": "command timed out after 2000ms",
+        "raw": "2026-11-24T09:42:03.340Z ERROR [redis] command timed out after 2000ms",
+        "timestamp": "2026-11-24T09:42:03.340Z",
+        "frameCount": 2,
+        "stack": "    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:03.340Z ERROR [redis] command timed out after 2000ms"
+      }
+    ],
+    "warnings": [
+      {
+        "id": "sample-api:w:10",
+        "sectionId": "sample-api",
+        "sectionName": "orders-api.log",
+        "line": 10,
+        "message": "upstream payment gateway slow (attempt 1/3)",
+        "raw": "2026-11-24T09:41:15.442Z WARN  [retry] upstream payment gateway slow (attempt 1/3)",
+        "timestamp": "2026-11-24T09:41:15.442Z"
+      },
+      {
+        "id": "sample-worker:w:6",
+        "sectionId": "sample-worker",
+        "sectionName": "worker.log",
+        "line": 6,
+        "message": "retry 1/3 in 500ms",
+        "raw": "2026-11-24T09:42:02.336Z WARN  [queue] retry 1/3 in 500ms",
+        "timestamp": "2026-11-24T09:42:02.336Z"
+      },
+      {
+        "id": "sample-worker:w:12",
+        "sectionId": "sample-worker",
+        "sectionName": "worker.log",
+        "line": 12,
+        "message": "pausing consumer for 30s",
+        "raw": "2026-11-24T09:42:03.341Z WARN  [queue] pausing consumer for 30s",
+        "timestamp": "2026-11-24T09:42:03.341Z"
+      }
+    ],
+    "frames": [
+      {
+        "id": "sample-api:f:7:0",
+        "sectionId": "sample-api",
+        "line": 7,
+        "raw": "at calculateTotal (src/orders/pricing.ts:84:19)",
+        "functionName": "calculateTotal",
+        "file": "src/orders/pricing.ts",
+        "lineNumber": 84,
+        "column": 19,
+        "language": "javascript"
+      },
+      {
+        "id": "sample-api:f:8:1",
+        "sectionId": "sample-api",
+        "line": 8,
+        "raw": "at async createOrder (src/orders/service.ts:142:11)",
+        "functionName": "createOrder",
+        "file": "src/orders/service.ts",
+        "lineNumber": 142,
+        "column": 11,
+        "language": "javascript"
+      },
+      {
+        "id": "sample-api:f:9:2",
+        "sectionId": "sample-api",
+        "line": 9,
+        "raw": "at async handler (src/routes/orders.ts:56:5)",
+        "functionName": "handler",
+        "file": "src/routes/orders.ts",
+        "lineNumber": 56,
+        "column": 5,
+        "language": "javascript"
+      },
+      {
+        "id": "sample-api:f:15:3",
+        "sectionId": "sample-api",
+        "line": 15,
+        "raw": "at calculateTotal (src/orders/pricing.ts:84:19)",
+        "functionName": "calculateTotal",
+        "file": "src/orders/pricing.ts",
+        "lineNumber": 84,
+        "column": 19,
+        "language": "javascript"
+      },
+      {
+        "id": "sample-api:f:16:4",
+        "sectionId": "sample-api",
+        "line": 16,
+        "raw": "at async createOrder (src/orders/service.ts:142:11)",
+        "functionName": "createOrder",
+        "file": "src/orders/service.ts",
+        "lineNumber": 142,
+        "column": 11,
+        "language": "javascript"
+      },
+      {
+        "id": "sample-api:f:17:5",
+        "sectionId": "sample-api",
+        "line": 17,
+        "raw": "at async handler (src/routes/orders.ts:56:5)",
+        "functionName": "handler",
+        "file": "src/routes/orders.ts",
+        "lineNumber": 56,
+        "column": 5,
+        "language": "javascript"
+      },
+      {
+        "id": "sample-worker:f:4:6",
+        "sectionId": "sample-worker",
+        "line": 4,
+        "raw": "at calculateTotal (src/orders/pricing.ts:84:19)",
+        "functionName": "calculateTotal",
+        "file": "src/orders/pricing.ts",
+        "lineNumber": 84,
+        "column": 19,
+        "language": "javascript"
+      },
+      {
+        "id": "sample-worker:f:5:7",
+        "sectionId": "sample-worker",
+        "line": 5,
+        "raw": "at processOrder (src/worker/process.ts:38:7)",
+        "functionName": "processOrder",
+        "file": "src/worker/process.ts",
+        "lineNumber": 38,
+        "column": 7,
+        "language": "javascript"
+      },
+      {
+        "id": "sample-worker:f:9:8",
+        "sectionId": "sample-worker",
+        "line": 9,
+        "raw": "at calculateTotal (src/orders/pricing.ts:84:19)",
+        "functionName": "calculateTotal",
+        "file": "src/orders/pricing.ts",
+        "lineNumber": 84,
+        "column": 19,
+        "language": "javascript"
+      },
+      {
+        "id": "sample-worker:f:10:9",
+        "sectionId": "sample-worker",
+        "line": 10,
+        "raw": "at processOrder (src/worker/process.ts:38:7)",
+        "functionName": "processOrder",
+        "file": "src/worker/process.ts",
+        "lineNumber": 38,
+        "column": 7,
+        "language": "javascript"
+      }
+    ],
+    "files": [
+      {
+        "path": "src/orders/pricing.ts",
+        "line": 84,
+        "column": 19,
+        "occurrences": 4,
+        "sectionIds": [
+          "sample-api",
+          "sample-worker"
+        ],
+        "source": "stack-frame"
+      },
+      {
+        "path": "src/orders/service.ts",
+        "line": 142,
+        "column": 11,
+        "occurrences": 2,
+        "sectionIds": [
+          "sample-api"
+        ],
+        "source": "stack-frame"
+      },
+      {
+        "path": "src/routes/orders.ts",
+        "line": 56,
+        "column": 5,
+        "occurrences": 2,
+        "sectionIds": [
+          "sample-api"
+        ],
+        "source": "stack-frame"
+      },
+      {
+        "path": "src/worker/process.ts",
+        "line": 38,
+        "column": 7,
+        "occurrences": 2,
+        "sectionIds": [
+          "sample-worker"
+        ],
+        "source": "stack-frame"
+      }
+    ],
+    "timestamps": [
+      {
+        "id": "sample-api:t:1",
+        "sectionId": "sample-api",
+        "line": 1,
+        "value": "2026-11-24T09:41:12.884Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-api:t:2",
+        "sectionId": "sample-api",
+        "line": 2,
+        "value": "2026-11-24T09:41:12.901Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-api:t:3",
+        "sectionId": "sample-api",
+        "line": 3,
+        "value": "2026-11-24T09:41:13.102Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-api:t:4",
+        "sectionId": "sample-api",
+        "line": 4,
+        "value": "2026-11-24T09:41:13.455Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-api:t:5",
+        "sectionId": "sample-api",
+        "line": 5,
+        "value": "2026-11-24T09:41:15.441Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-api:t:10",
+        "sectionId": "sample-api",
+        "line": 10,
+        "value": "2026-11-24T09:41:15.442Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-api:t:11",
+        "sectionId": "sample-api",
+        "line": 11,
+        "value": "2026-11-24T09:41:15.901Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-api:t:13",
+        "sectionId": "sample-api",
+        "line": 13,
+        "value": "2026-11-24T09:41:16.010Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-api:t:18",
+        "sectionId": "sample-api",
+        "line": 18,
+        "value": "2026-11-24T09:41:16.220Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-worker:t:1",
+        "sectionId": "sample-worker",
+        "line": 1,
+        "value": "2026-11-24T09:42:02.110Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-worker:t:2",
+        "sectionId": "sample-worker",
+        "line": 2,
+        "value": "2026-11-24T09:42:02.334Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-worker:t:6",
+        "sectionId": "sample-worker",
+        "line": 6,
+        "value": "2026-11-24T09:42:02.336Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-worker:t:7",
+        "sectionId": "sample-worker",
+        "line": 7,
+        "value": "2026-11-24T09:42:03.012Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-worker:t:11",
+        "sectionId": "sample-worker",
+        "line": 11,
+        "value": "2026-11-24T09:42:03.340Z",
+        "format": "iso"
+      },
+      {
+        "id": "sample-worker:t:12",
+        "sectionId": "sample-worker",
+        "line": 12,
+        "value": "2026-11-24T09:42:03.341Z",
+        "format": "iso"
+      }
+    ],
+    "repeated": [
+      {
+        "key": "TypeError::cannot read properties of undefined (reading <str>)",
+        "message": "Cannot read properties of undefined (reading 'total')",
+        "exceptionType": "TypeError",
+        "level": "error",
+        "count": 4,
+        "occurrences": [
+          {
+            "sectionId": "sample-api",
+            "line": 6
+          },
+          {
+            "sectionId": "sample-api",
+            "line": 14
+          },
+          {
+            "sectionId": "sample-worker",
+            "line": 3
+          },
+          {
+            "sectionId": "sample-worker",
+            "line": 8
+          }
+        ]
+      },
+      {
+        "key": "error::job <n> failed",
+        "message": "job 8812 failed",
+        "level": "error",
+        "count": 2,
+        "occurrences": [
+          {
+            "sectionId": "sample-worker",
+            "line": 2
+          },
+          {
+            "sectionId": "sample-worker",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "key": "error::post /v1/orders failed",
+        "message": "POST /v1/orders failed",
+        "level": "error",
+        "count": 2,
+        "occurrences": [
+          {
+            "sectionId": "sample-api",
+            "line": 5
+          },
+          {
+            "sectionId": "sample-api",
+            "line": 13
+          }
+        ]
+      }
+    ],
+    "related": [
+      {
+        "sectionId": "sample-api",
+        "line": 3,
+        "text": "2026-11-24T09:41:13.102Z DEBUG [db] connecting postgres://app_user:SupabaseDevPass123@db.internal:5432/orders",
+        "level": "debug",
+        "relation": "before"
+      },
+      {
+        "sectionId": "sample-api",
+        "line": 4,
+        "text": "2026-11-24T09:41:13.455Z INFO  [db] connection pool ready (size=10)",
+        "level": "info",
+        "relation": "before"
+      },
+      {
+        "sectionId": "sample-api",
+        "line": 12,
+        "text": "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzEyMyIsImlhdCI6MTczMjQ1fQ.7xK9mQ2vR8sL4pN1cT6bY3wA5zE0hJ2u",
+        "level": "unknown",
+        "relation": "after"
+      },
+      {
+        "sectionId": "sample-worker",
+        "line": 1,
+        "text": "2026-11-24T09:42:02.110Z INFO  [worker] processing 12 queued orders",
+        "level": "info",
+        "relation": "before"
+      }
+    ],
+    "primaryErrorId": "sample-api:e:5",
+    "stackTrace": "2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)",
+    "exceptionType": "TypeError",
+    "logLevels": {
+      "fatal": 0,
+      "error": 6,
+      "warn": 3,
+      "info": 5,
+      "debug": 1,
+      "trace": 0,
+      "unknown": 16
+    },
+    "truncated": false,
+    "notes": [
+      "Stack frames most closely match the JavaScript / Node.js format."
+    ]
+  },
+  "scan": {
+    "matches": [
+      {
+        "id": "sample-api:s:connection-password:211:229",
+        "patternId": "connection-password",
+        "patternName": "Connection string password",
+        "category": "connection",
+        "severity": "high",
+        "sectionId": "sample-api",
+        "start": 211,
+        "end": 229,
+        "value": "SupabaseDevPass123",
+        "line": 3,
+        "column": 68,
+        "masked": "Supa••••••••••••23",
+        "placeholder": "[REDACTED:DB_PASSWORD]",
+        "custom": false
+      },
+      {
+        "id": "sample-api:s:jwt:786:898",
+        "patternId": "jwt",
+        "patternName": "JSON Web Token",
+        "category": "token",
+        "severity": "high",
+        "sectionId": "sample-api",
+        "start": 786,
+        "end": 898,
+        "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzEyMyIsImlhdCI6MTczMjQ1fQ.7xK9mQ2vR8sL4pN1cT6bY3wA5zE0hJ2u",
+        "line": 12,
+        "column": 23,
+        "masked": "eyJh••••••••••••••2u",
+        "placeholder": "[REDACTED:JWT]",
+        "custom": false
+      },
+      {
+        "id": "sample-api:s:email:1228:1243",
+        "patternId": "email",
+        "patternName": "Email address",
+        "category": "email",
+        "severity": "low",
+        "sectionId": "sample-api",
+        "start": 1228,
+        "end": 1243,
+        "value": "oncall@acme.dev",
+        "line": 18,
+        "column": 48,
+        "masked": "on••••@acme.dev",
+        "placeholder": "[REDACTED:EMAIL]",
+        "custom": false
+      },
+      {
+        "id": "sample-api:s:aws-access-key:1262:1282",
+        "patternId": "aws-access-key",
+        "patternName": "AWS access key ID",
+        "category": "cloud",
+        "severity": "high",
+        "sectionId": "sample-api",
+        "start": 1262,
+        "end": 1282,
+        "value": "AKIAIOSFODNN7EXAMPLE",
+        "line": 19,
+        "column": 19,
+        "masked": "AKIA••••••••••••••LE",
+        "placeholder": "[REDACTED:AWS_ACCESS_KEY]",
+        "custom": false
+      }
+    ],
+    "bySection": {
+      "sample-api": [
+        {
+          "id": "sample-api:s:connection-password:211:229",
+          "patternId": "connection-password",
+          "patternName": "Connection string password",
+          "category": "connection",
+          "severity": "high",
+          "sectionId": "sample-api",
+          "start": 211,
+          "end": 229,
+          "value": "SupabaseDevPass123",
+          "line": 3,
+          "column": 68,
+          "masked": "Supa••••••••••••23",
+          "placeholder": "[REDACTED:DB_PASSWORD]",
+          "custom": false
+        },
+        {
+          "id": "sample-api:s:jwt:786:898",
+          "patternId": "jwt",
+          "patternName": "JSON Web Token",
+          "category": "token",
+          "severity": "high",
+          "sectionId": "sample-api",
+          "start": 786,
+          "end": 898,
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzEyMyIsImlhdCI6MTczMjQ1fQ.7xK9mQ2vR8sL4pN1cT6bY3wA5zE0hJ2u",
+          "line": 12,
+          "column": 23,
+          "masked": "eyJh••••••••••••••2u",
+          "placeholder": "[REDACTED:JWT]",
+          "custom": false
+        },
+        {
+          "id": "sample-api:s:email:1228:1243",
+          "patternId": "email",
+          "patternName": "Email address",
+          "category": "email",
+          "severity": "low",
+          "sectionId": "sample-api",
+          "start": 1228,
+          "end": 1243,
+          "value": "oncall@acme.dev",
+          "line": 18,
+          "column": 48,
+          "masked": "on••••@acme.dev",
+          "placeholder": "[REDACTED:EMAIL]",
+          "custom": false
+        },
+        {
+          "id": "sample-api:s:aws-access-key:1262:1282",
+          "patternId": "aws-access-key",
+          "patternName": "AWS access key ID",
+          "category": "cloud",
+          "severity": "high",
+          "sectionId": "sample-api",
+          "start": 1262,
+          "end": 1282,
+          "value": "AKIAIOSFODNN7EXAMPLE",
+          "line": 19,
+          "column": 19,
+          "masked": "AKIA••••••••••••••LE",
+          "placeholder": "[REDACTED:AWS_ACCESS_KEY]",
+          "custom": false
+        }
+      ]
+    },
+    "total": 4,
+    "byCategory": {
+      "connection": 1,
+      "token": 1,
+      "email": 1,
+      "cloud": 1
+    },
+    "issues": []
+  },
+  "redaction": {
+    "sections": [
+      {
+        "sectionId": "sample-api",
+        "name": "orders-api.log",
+        "content": "2026-11-24T09:41:12.884Z INFO  [api] starting order-service v2.4.0\n2026-11-24T09:41:12.901Z INFO  [config] environment=staging region=eu-west-1\n2026-11-24T09:41:13.102Z DEBUG [db] connecting postgres://app_user:SupabaseDevPass123@db.internal:5432/orders\n2026-11-24T09:41:13.455Z INFO  [db] connection pool ready (size=10)\n2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)\n2026-11-24T09:41:15.442Z WARN  [retry] upstream payment gateway slow (attempt 1/3)\n2026-11-24T09:41:15.901Z ERROR [auth] token refresh failed: 401 Unauthorized\nAuthorization: Bearer [REDACTED:JWT]\n2026-11-24T09:41:16.010Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)\n2026-11-24T09:41:16.220Z INFO  [oncall] paging [REDACTED:EMAIL]\nAWS_ACCESS_KEY_ID=[REDACTED:AWS_ACCESS_KEY]",
+        "redactions": 3
+      },
+      {
+        "sectionId": "sample-worker",
+        "name": "worker.log",
+        "content": "2026-11-24T09:42:02.110Z INFO  [worker] processing 12 queued orders\n2026-11-24T09:42:02.334Z ERROR [worker] job 8812 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:02.336Z WARN  [queue] retry 1/3 in 500ms\n2026-11-24T09:42:03.012Z ERROR [worker] job 8813 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:03.340Z ERROR [redis] command timed out after 2000ms\n2026-11-24T09:42:03.341Z WARN  [queue] pausing consumer for 30s",
+        "redactions": 0
+      }
+    ],
+    "summary": {
+      "detected": 4,
+      "redacted": 3,
+      "kept": 1,
+      "byCategory": {
+        "token": 1,
+        "email": 1,
+        "cloud": 1
+      },
+      "placeholders": [
+        {
+          "placeholder": "[REDACTED:AWS_ACCESS_KEY]",
+          "count": 1
+        },
+        {
+          "placeholder": "[REDACTED:EMAIL]",
+          "count": 1
+        },
+        {
+          "placeholder": "[REDACTED:JWT]",
+          "count": 1
+        }
+      ]
+    },
+    "sanitizedText": "# orders-api.log\n2026-11-24T09:41:12.884Z INFO  [api] starting order-service v2.4.0\n2026-11-24T09:41:12.901Z INFO  [config] environment=staging region=eu-west-1\n2026-11-24T09:41:13.102Z DEBUG [db] connecting postgres://app_user:SupabaseDevPass123@db.internal:5432/orders\n2026-11-24T09:41:13.455Z INFO  [db] connection pool ready (size=10)\n2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)\n2026-11-24T09:41:15.442Z WARN  [retry] upstream payment gateway slow (attempt 1/3)\n2026-11-24T09:41:15.901Z ERROR [auth] token refresh failed: 401 Unauthorized\nAuthorization: Bearer [REDACTED:JWT]\n2026-11-24T09:41:16.010Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)\n2026-11-24T09:41:16.220Z INFO  [oncall] paging [REDACTED:EMAIL]\nAWS_ACCESS_KEY_ID=[REDACTED:AWS_ACCESS_KEY]\n\n# worker.log\n2026-11-24T09:42:02.110Z INFO  [worker] processing 12 queued orders\n2026-11-24T09:42:02.334Z ERROR [worker] job 8812 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:02.336Z WARN  [queue] retry 1/3 in 500ms\n2026-11-24T09:42:03.012Z ERROR [worker] job 8813 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:03.340Z ERROR [redis] command timed out after 2000ms\n2026-11-24T09:42:03.341Z WARN  [queue] pausing consumer for 30s"
+  },
+  "report": {
+    "version": 1,
+    "title": "TypeError: Cannot read properties of undefined (reading 'total')",
+    "summary": "10 errors and 3 warnings were detected across 2 log sections (31 lines).\n\nThe primary error is “Cannot read properties of undefined (reading 'total')” in “orders-api.log” at line 6.\n\nThe same normalized error appears 4 times in the supplied logs.\n\n10 stack frames were recognized; the first file reference is src/orders/pricing.ts:84.\n\n3 of 4 detected sensitive values are redacted in this report.\n\n1 detection was kept as false positives.",
+    "category": "runtime",
+    "errorMessage": "Cannot read properties of undefined (reading 'total')",
+    "stackTrace": "2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)",
+    "reproductionSteps": [],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "environment": {
+      "os": "",
+      "runtime": "",
+      "browser": "",
+      "appVersion": "",
+      "deployment": "",
+      "dependencies": ""
+    },
+    "notes": "",
+    "includeLogs": true,
+    "includedSectionIds": [
+      "sample-api",
+      "sample-worker"
+    ],
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "source": {
+      "sectionNames": [
+        "orders-api.log",
+        "worker.log"
+      ],
+      "analyzedAt": "2026-01-01T00:00:00.000Z",
+      "errorCount": 10,
+      "warningCount": 3
+    }
+  },
+  "sharedReport": {
+    "version": 1,
+    "report": {
+      "version": 1,
+      "title": "TypeError: Cannot read properties of undefined (reading 'total')",
+      "summary": "10 errors and 3 warnings were detected across 2 log sections (31 lines).\n\nThe primary error is “Cannot read properties of undefined (reading 'total')” in “orders-api.log” at line 6.\n\nThe same normalized error appears 4 times in the supplied logs.\n\n10 stack frames were recognized; the first file reference is src/orders/pricing.ts:84.\n\n3 of 4 detected sensitive values are redacted in this report.\n\n1 detection was kept as false positives.",
+      "category": "runtime",
+      "errorMessage": "Cannot read properties of undefined (reading 'total')",
+      "stackTrace": "2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)",
+      "reproductionSteps": [],
+      "expectedBehavior": "",
+      "actualBehavior": "",
+      "environment": {
+        "os": "",
+        "runtime": "",
+        "browser": "",
+        "appVersion": "",
+        "deployment": "",
+        "dependencies": ""
+      },
+      "notes": "",
+      "includeLogs": true,
+      "includedSectionIds": [
+        "sample-api",
+        "sample-worker"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "source": {
+        "sectionNames": [
+          "orders-api.log",
+          "worker.log"
+        ],
+        "analyzedAt": "2026-01-01T00:00:00.000Z",
+        "errorCount": 10,
+        "warningCount": 3
+      }
+    },
+    "logs": [
+      {
+        "name": "orders-api.log",
+        "content": "2026-11-24T09:41:12.884Z INFO  [api] starting order-service v2.4.0\n2026-11-24T09:41:12.901Z INFO  [config] environment=staging region=eu-west-1\n2026-11-24T09:41:13.102Z DEBUG [db] connecting postgres://app_user:SupabaseDevPass123@db.internal:5432/orders\n2026-11-24T09:41:13.455Z INFO  [db] connection pool ready (size=10)\n2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)\n2026-11-24T09:41:15.442Z WARN  [retry] upstream payment gateway slow (attempt 1/3)\n2026-11-24T09:41:15.901Z ERROR [auth] token refresh failed: 401 Unauthorized\nAuthorization: Bearer [REDACTED:JWT]\n2026-11-24T09:41:16.010Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)\n2026-11-24T09:41:16.220Z INFO  [oncall] paging [REDACTED:EMAIL]\nAWS_ACCESS_KEY_ID=[REDACTED:AWS_ACCESS_KEY]",
+        "redactions": 3
+      },
+      {
+        "name": "worker.log",
+        "content": "2026-11-24T09:42:02.110Z INFO  [worker] processing 12 queued orders\n2026-11-24T09:42:02.334Z ERROR [worker] job 8812 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:02.336Z WARN  [queue] retry 1/3 in 500ms\n2026-11-24T09:42:03.012Z ERROR [worker] job 8813 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:03.340Z ERROR [redis] command timed out after 2000ms\n2026-11-24T09:42:03.341Z WARN  [queue] pausing consumer for 30s",
+        "redactions": 0
+      }
+    ],
+    "redactionSummary": {
+      "detected": 4,
+      "redacted": 3,
+      "kept": 1,
+      "byCategory": {
+        "token": 1,
+        "email": 1,
+        "cloud": 1
+      },
+      "placeholders": [
+        {
+          "placeholder": "[REDACTED:AWS_ACCESS_KEY]",
+          "count": 1
+        },
+        {
+          "placeholder": "[REDACTED:EMAIL]",
+          "count": 1
+        },
+        {
+          "placeholder": "[REDACTED:JWT]",
+          "count": 1
+        }
+      ]
+    },
+    "sharedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "settings": {
+    "version": 1,
+    "theme": "system",
+    "redaction": {
+      "emails": true,
+      "passwords": true,
+      "apiKeys": true,
+      "bearerTokens": true,
+      "privateKeys": true,
+      "connectionStrings": true,
+      "cloudCredentials": true,
+      "highEntropy": true,
+      "customPatterns": [
+        {
+          "id": "custom-1",
+          "name": "Internal ticket",
+          "pattern": "DEV-[0-9]{4}",
+          "flags": "gi",
+          "enabled": true,
+          "createdAt": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    "files": {
+      "maxFileSizeMb": 2,
+      "maxTotalSizeMb": 8,
+      "maxSections": 10
+    },
+    "showLineNumbers": true
+  },
+  "draft": {
+    "sections": [
+      {
+        "id": "sample-api",
+        "name": "orders-api.log",
+        "source": "upload",
+        "content": "2026-11-24T09:41:12.884Z INFO  [api] starting order-service v2.4.0\n2026-11-24T09:41:12.901Z INFO  [config] environment=staging region=eu-west-1\n2026-11-24T09:41:13.102Z DEBUG [db] connecting postgres://app_user:SupabaseDevPass123@db.internal:5432/orders\n2026-11-24T09:41:13.455Z INFO  [db] connection pool ready (size=10)\n2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)\n2026-11-24T09:41:15.442Z WARN  [retry] upstream payment gateway slow (attempt 1/3)\n2026-11-24T09:41:15.901Z ERROR [auth] token refresh failed: 401 Unauthorized\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzEyMyIsImlhdCI6MTczMjQ1fQ.7xK9mQ2vR8sL4pN1cT6bY3wA5zE0hJ2u\n2026-11-24T09:41:16.010Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)\n2026-11-24T09:41:16.220Z INFO  [oncall] paging oncall@acme.dev\nAWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE",
+        "createdAt": "2026-11-24T09:42:30.000Z",
+        "fileName": "orders-api.log",
+        "bytes": 1282
+      },
+      {
+        "id": "sample-worker",
+        "name": "worker.log",
+        "source": "upload",
+        "content": "2026-11-24T09:42:02.110Z INFO  [worker] processing 12 queued orders\n2026-11-24T09:42:02.334Z ERROR [worker] job 8812 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:02.336Z WARN  [queue] retry 1/3 in 500ms\n2026-11-24T09:42:03.012Z ERROR [worker] job 8813 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:03.340Z ERROR [redis] command timed out after 2000ms\n2026-11-24T09:42:03.341Z WARN  [queue] pausing consumer for 30s",
+        "createdAt": "2026-11-24T09:42:31.000Z",
+        "fileName": "worker.log",
+        "bytes": 703
+      }
+    ],
+    "analysis": {
+      "version": 1,
+      "analyzedAt": "2026-01-01T00:00:00.000Z",
+      "signature": "sample-api:1282:07e7f117|sample-worker:703:00076eb9",
+      "totalLines": 31,
+      "totalBytes": 1985,
+      "sections": [
+        {
+          "sectionId": "sample-api",
+          "name": "orders-api.log",
+          "lineCount": 19,
+          "bytes": 1282,
+          "errorCount": 5,
+          "warningCount": 1,
+          "timestampCount": 9,
+          "frameCount": 6,
+          "levels": {
+            "fatal": 0,
+            "error": 3,
+            "warn": 1,
+            "info": 4,
+            "debug": 1,
+            "trace": 0,
+            "unknown": 10
+          },
+          "primaryError": "POST /v1/orders failed",
+          "stackTrace": "2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)"
+        },
+        {
+          "sectionId": "sample-worker",
+          "name": "worker.log",
+          "lineCount": 12,
+          "bytes": 703,
+          "errorCount": 5,
+          "warningCount": 2,
+          "timestampCount": 6,
+          "frameCount": 4,
+          "levels": {
+            "fatal": 0,
+            "error": 3,
+            "warn": 2,
+            "info": 1,
+            "debug": 0,
+            "trace": 0,
+            "unknown": 6
+          },
+          "primaryError": "job 8812 failed",
+          "stackTrace": "2026-11-24T09:42:02.334Z ERROR [worker] job 8812 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)"
+        }
+      ],
+      "errors": [
+        {
+          "id": "sample-api:e:5",
+          "sectionId": "sample-api",
+          "sectionName": "orders-api.log",
+          "line": 5,
+          "level": "error",
+          "message": "POST /v1/orders failed",
+          "raw": "2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed",
+          "timestamp": "2026-11-24T09:41:15.441Z",
+          "frameCount": 3,
+          "stack": "2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)"
+        },
+        {
+          "id": "sample-api:e:6",
+          "sectionId": "sample-api",
+          "sectionName": "orders-api.log",
+          "line": 6,
+          "level": "error",
+          "message": "Cannot read properties of undefined (reading 'total')",
+          "raw": "TypeError: Cannot read properties of undefined (reading 'total')",
+          "exceptionType": "TypeError",
+          "frameCount": 3,
+          "stack": "TypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)"
+        },
+        {
+          "id": "sample-api:e:11",
+          "sectionId": "sample-api",
+          "sectionName": "orders-api.log",
+          "line": 11,
+          "level": "error",
+          "message": "token refresh failed: 401 Unauthorized",
+          "raw": "2026-11-24T09:41:15.901Z ERROR [auth] token refresh failed: 401 Unauthorized",
+          "timestamp": "2026-11-24T09:41:15.901Z",
+          "frameCount": 0
+        },
+        {
+          "id": "sample-api:e:13",
+          "sectionId": "sample-api",
+          "sectionName": "orders-api.log",
+          "line": 13,
+          "level": "error",
+          "message": "POST /v1/orders failed",
+          "raw": "2026-11-24T09:41:16.010Z ERROR [api] POST /v1/orders failed",
+          "timestamp": "2026-11-24T09:41:16.010Z",
+          "frameCount": 3,
+          "stack": "2026-11-24T09:41:16.010Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)"
+        },
+        {
+          "id": "sample-api:e:14",
+          "sectionId": "sample-api",
+          "sectionName": "orders-api.log",
+          "line": 14,
+          "level": "error",
+          "message": "Cannot read properties of undefined (reading 'total')",
+          "raw": "TypeError: Cannot read properties of undefined (reading 'total')",
+          "exceptionType": "TypeError",
+          "frameCount": 3,
+          "stack": "TypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)"
+        },
+        {
+          "id": "sample-worker:e:2",
+          "sectionId": "sample-worker",
+          "sectionName": "worker.log",
+          "line": 2,
+          "level": "error",
+          "message": "job 8812 failed",
+          "raw": "2026-11-24T09:42:02.334Z ERROR [worker] job 8812 failed",
+          "timestamp": "2026-11-24T09:42:02.334Z",
+          "frameCount": 2,
+          "stack": "2026-11-24T09:42:02.334Z ERROR [worker] job 8812 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)"
+        },
+        {
+          "id": "sample-worker:e:3",
+          "sectionId": "sample-worker",
+          "sectionName": "worker.log",
+          "line": 3,
+          "level": "error",
+          "message": "Cannot read properties of undefined (reading 'total')",
+          "raw": "TypeError: Cannot read properties of undefined (reading 'total')",
+          "exceptionType": "TypeError",
+          "frameCount": 2,
+          "stack": "TypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)"
+        },
+        {
+          "id": "sample-worker:e:7",
+          "sectionId": "sample-worker",
+          "sectionName": "worker.log",
+          "line": 7,
+          "level": "error",
+          "message": "job 8813 failed",
+          "raw": "2026-11-24T09:42:03.012Z ERROR [worker] job 8813 failed",
+          "timestamp": "2026-11-24T09:42:03.012Z",
+          "frameCount": 2,
+          "stack": "2026-11-24T09:42:03.012Z ERROR [worker] job 8813 failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:03.340Z ERROR [redis] command timed out after 2000ms"
+        },
+        {
+          "id": "sample-worker:e:8",
+          "sectionId": "sample-worker",
+          "sectionName": "worker.log",
+          "line": 8,
+          "level": "error",
+          "message": "Cannot read properties of undefined (reading 'total')",
+          "raw": "TypeError: Cannot read properties of undefined (reading 'total')",
+          "exceptionType": "TypeError",
+          "frameCount": 2,
+          "stack": "TypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:03.340Z ERROR [redis] command timed out after 2000ms"
+        },
+        {
+          "id": "sample-worker:e:11",
+          "sectionId": "sample-worker",
+          "sectionName": "worker.log",
+          "line": 11,
+          "level": "error",
+          "message": "command timed out after 2000ms",
+          "raw": "2026-11-24T09:42:03.340Z ERROR [redis] command timed out after 2000ms",
+          "timestamp": "2026-11-24T09:42:03.340Z",
+          "frameCount": 2,
+          "stack": "    at calculateTotal (src/orders/pricing.ts:84:19)\n    at processOrder (src/worker/process.ts:38:7)\n2026-11-24T09:42:03.340Z ERROR [redis] command timed out after 2000ms"
+        }
+      ],
+      "warnings": [
+        {
+          "id": "sample-api:w:10",
+          "sectionId": "sample-api",
+          "sectionName": "orders-api.log",
+          "line": 10,
+          "message": "upstream payment gateway slow (attempt 1/3)",
+          "raw": "2026-11-24T09:41:15.442Z WARN  [retry] upstream payment gateway slow (attempt 1/3)",
+          "timestamp": "2026-11-24T09:41:15.442Z"
+        },
+        {
+          "id": "sample-worker:w:6",
+          "sectionId": "sample-worker",
+          "sectionName": "worker.log",
+          "line": 6,
+          "message": "retry 1/3 in 500ms",
+          "raw": "2026-11-24T09:42:02.336Z WARN  [queue] retry 1/3 in 500ms",
+          "timestamp": "2026-11-24T09:42:02.336Z"
+        },
+        {
+          "id": "sample-worker:w:12",
+          "sectionId": "sample-worker",
+          "sectionName": "worker.log",
+          "line": 12,
+          "message": "pausing consumer for 30s",
+          "raw": "2026-11-24T09:42:03.341Z WARN  [queue] pausing consumer for 30s",
+          "timestamp": "2026-11-24T09:42:03.341Z"
+        }
+      ],
+      "frames": [
+        {
+          "id": "sample-api:f:7:0",
+          "sectionId": "sample-api",
+          "line": 7,
+          "raw": "at calculateTotal (src/orders/pricing.ts:84:19)",
+          "functionName": "calculateTotal",
+          "file": "src/orders/pricing.ts",
+          "lineNumber": 84,
+          "column": 19,
+          "language": "javascript"
+        },
+        {
+          "id": "sample-api:f:8:1",
+          "sectionId": "sample-api",
+          "line": 8,
+          "raw": "at async createOrder (src/orders/service.ts:142:11)",
+          "functionName": "createOrder",
+          "file": "src/orders/service.ts",
+          "lineNumber": 142,
+          "column": 11,
+          "language": "javascript"
+        },
+        {
+          "id": "sample-api:f:9:2",
+          "sectionId": "sample-api",
+          "line": 9,
+          "raw": "at async handler (src/routes/orders.ts:56:5)",
+          "functionName": "handler",
+          "file": "src/routes/orders.ts",
+          "lineNumber": 56,
+          "column": 5,
+          "language": "javascript"
+        },
+        {
+          "id": "sample-api:f:15:3",
+          "sectionId": "sample-api",
+          "line": 15,
+          "raw": "at calculateTotal (src/orders/pricing.ts:84:19)",
+          "functionName": "calculateTotal",
+          "file": "src/orders/pricing.ts",
+          "lineNumber": 84,
+          "column": 19,
+          "language": "javascript"
+        },
+        {
+          "id": "sample-api:f:16:4",
+          "sectionId": "sample-api",
+          "line": 16,
+          "raw": "at async createOrder (src/orders/service.ts:142:11)",
+          "functionName": "createOrder",
+          "file": "src/orders/service.ts",
+          "lineNumber": 142,
+          "column": 11,
+          "language": "javascript"
+        },
+        {
+          "id": "sample-api:f:17:5",
+          "sectionId": "sample-api",
+          "line": 17,
+          "raw": "at async handler (src/routes/orders.ts:56:5)",
+          "functionName": "handler",
+          "file": "src/routes/orders.ts",
+          "lineNumber": 56,
+          "column": 5,
+          "language": "javascript"
+        },
+        {
+          "id": "sample-worker:f:4:6",
+          "sectionId": "sample-worker",
+          "line": 4,
+          "raw": "at calculateTotal (src/orders/pricing.ts:84:19)",
+          "functionName": "calculateTotal",
+          "file": "src/orders/pricing.ts",
+          "lineNumber": 84,
+          "column": 19,
+          "language": "javascript"
+        },
+        {
+          "id": "sample-worker:f:5:7",
+          "sectionId": "sample-worker",
+          "line": 5,
+          "raw": "at processOrder (src/worker/process.ts:38:7)",
+          "functionName": "processOrder",
+          "file": "src/worker/process.ts",
+          "lineNumber": 38,
+          "column": 7,
+          "language": "javascript"
+        },
+        {
+          "id": "sample-worker:f:9:8",
+          "sectionId": "sample-worker",
+          "line": 9,
+          "raw": "at calculateTotal (src/orders/pricing.ts:84:19)",
+          "functionName": "calculateTotal",
+          "file": "src/orders/pricing.ts",
+          "lineNumber": 84,
+          "column": 19,
+          "language": "javascript"
+        },
+        {
+          "id": "sample-worker:f:10:9",
+          "sectionId": "sample-worker",
+          "line": 10,
+          "raw": "at processOrder (src/worker/process.ts:38:7)",
+          "functionName": "processOrder",
+          "file": "src/worker/process.ts",
+          "lineNumber": 38,
+          "column": 7,
+          "language": "javascript"
+        }
+      ],
+      "files": [
+        {
+          "path": "src/orders/pricing.ts",
+          "line": 84,
+          "column": 19,
+          "occurrences": 4,
+          "sectionIds": [
+            "sample-api",
+            "sample-worker"
+          ],
+          "source": "stack-frame"
+        },
+        {
+          "path": "src/orders/service.ts",
+          "line": 142,
+          "column": 11,
+          "occurrences": 2,
+          "sectionIds": [
+            "sample-api"
+          ],
+          "source": "stack-frame"
+        },
+        {
+          "path": "src/routes/orders.ts",
+          "line": 56,
+          "column": 5,
+          "occurrences": 2,
+          "sectionIds": [
+            "sample-api"
+          ],
+          "source": "stack-frame"
+        },
+        {
+          "path": "src/worker/process.ts",
+          "line": 38,
+          "column": 7,
+          "occurrences": 2,
+          "sectionIds": [
+            "sample-worker"
+          ],
+          "source": "stack-frame"
+        }
+      ],
+      "timestamps": [
+        {
+          "id": "sample-api:t:1",
+          "sectionId": "sample-api",
+          "line": 1,
+          "value": "2026-11-24T09:41:12.884Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-api:t:2",
+          "sectionId": "sample-api",
+          "line": 2,
+          "value": "2026-11-24T09:41:12.901Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-api:t:3",
+          "sectionId": "sample-api",
+          "line": 3,
+          "value": "2026-11-24T09:41:13.102Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-api:t:4",
+          "sectionId": "sample-api",
+          "line": 4,
+          "value": "2026-11-24T09:41:13.455Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-api:t:5",
+          "sectionId": "sample-api",
+          "line": 5,
+          "value": "2026-11-24T09:41:15.441Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-api:t:10",
+          "sectionId": "sample-api",
+          "line": 10,
+          "value": "2026-11-24T09:41:15.442Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-api:t:11",
+          "sectionId": "sample-api",
+          "line": 11,
+          "value": "2026-11-24T09:41:15.901Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-api:t:13",
+          "sectionId": "sample-api",
+          "line": 13,
+          "value": "2026-11-24T09:41:16.010Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-api:t:18",
+          "sectionId": "sample-api",
+          "line": 18,
+          "value": "2026-11-24T09:41:16.220Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-worker:t:1",
+          "sectionId": "sample-worker",
+          "line": 1,
+          "value": "2026-11-24T09:42:02.110Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-worker:t:2",
+          "sectionId": "sample-worker",
+          "line": 2,
+          "value": "2026-11-24T09:42:02.334Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-worker:t:6",
+          "sectionId": "sample-worker",
+          "line": 6,
+          "value": "2026-11-24T09:42:02.336Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-worker:t:7",
+          "sectionId": "sample-worker",
+          "line": 7,
+          "value": "2026-11-24T09:42:03.012Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-worker:t:11",
+          "sectionId": "sample-worker",
+          "line": 11,
+          "value": "2026-11-24T09:42:03.340Z",
+          "format": "iso"
+        },
+        {
+          "id": "sample-worker:t:12",
+          "sectionId": "sample-worker",
+          "line": 12,
+          "value": "2026-11-24T09:42:03.341Z",
+          "format": "iso"
+        }
+      ],
+      "repeated": [
+        {
+          "key": "TypeError::cannot read properties of undefined (reading <str>)",
+          "message": "Cannot read properties of undefined (reading 'total')",
+          "exceptionType": "TypeError",
+          "level": "error",
+          "count": 4,
+          "occurrences": [
+            {
+              "sectionId": "sample-api",
+              "line": 6
+            },
+            {
+              "sectionId": "sample-api",
+              "line": 14
+            },
+            {
+              "sectionId": "sample-worker",
+              "line": 3
+            },
+            {
+              "sectionId": "sample-worker",
+              "line": 8
+            }
+          ]
+        },
+        {
+          "key": "error::job <n> failed",
+          "message": "job 8812 failed",
+          "level": "error",
+          "count": 2,
+          "occurrences": [
+            {
+              "sectionId": "sample-worker",
+              "line": 2
+            },
+            {
+              "sectionId": "sample-worker",
+              "line": 7
+            }
+          ]
+        },
+        {
+          "key": "error::post /v1/orders failed",
+          "message": "POST /v1/orders failed",
+          "level": "error",
+          "count": 2,
+          "occurrences": [
+            {
+              "sectionId": "sample-api",
+              "line": 5
+            },
+            {
+              "sectionId": "sample-api",
+              "line": 13
+            }
+          ]
+        }
+      ],
+      "related": [
+        {
+          "sectionId": "sample-api",
+          "line": 3,
+          "text": "2026-11-24T09:41:13.102Z DEBUG [db] connecting postgres://app_user:SupabaseDevPass123@db.internal:5432/orders",
+          "level": "debug",
+          "relation": "before"
+        },
+        {
+          "sectionId": "sample-api",
+          "line": 4,
+          "text": "2026-11-24T09:41:13.455Z INFO  [db] connection pool ready (size=10)",
+          "level": "info",
+          "relation": "before"
+        },
+        {
+          "sectionId": "sample-api",
+          "line": 12,
+          "text": "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzEyMyIsImlhdCI6MTczMjQ1fQ.7xK9mQ2vR8sL4pN1cT6bY3wA5zE0hJ2u",
+          "level": "unknown",
+          "relation": "after"
+        },
+        {
+          "sectionId": "sample-worker",
+          "line": 1,
+          "text": "2026-11-24T09:42:02.110Z INFO  [worker] processing 12 queued orders",
+          "level": "info",
+          "relation": "before"
+        }
+      ],
+      "primaryErrorId": "sample-api:e:5",
+      "stackTrace": "2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)",
+      "exceptionType": "TypeError",
+      "logLevels": {
+        "fatal": 0,
+        "error": 6,
+        "warn": 3,
+        "info": 5,
+        "debug": 1,
+        "trace": 0,
+        "unknown": 16
+      },
+      "truncated": false,
+      "notes": [
+        "Stack frames most closely match the JavaScript / Node.js format."
+      ]
+    },
+    "report": {
+      "version": 1,
+      "title": "TypeError: Cannot read properties of undefined (reading 'total')",
+      "summary": "10 errors and 3 warnings were detected across 2 log sections (31 lines).\n\nThe primary error is “Cannot read properties of undefined (reading 'total')” in “orders-api.log” at line 6.\n\nThe same normalized error appears 4 times in the supplied logs.\n\n10 stack frames were recognized; the first file reference is src/orders/pricing.ts:84.\n\n3 of 4 detected sensitive values are redacted in this report.\n\n1 detection was kept as false positives.",
+      "category": "runtime",
+      "errorMessage": "Cannot read properties of undefined (reading 'total')",
+      "stackTrace": "2026-11-24T09:41:15.441Z ERROR [api] POST /v1/orders failed\nTypeError: Cannot read properties of undefined (reading 'total')\n    at calculateTotal (src/orders/pricing.ts:84:19)\n    at async createOrder (src/orders/service.ts:142:11)\n    at async handler (src/routes/orders.ts:56:5)",
+      "reproductionSteps": [],
+      "expectedBehavior": "",
+      "actualBehavior": "",
+      "environment": {
+        "os": "",
+        "runtime": "",
+        "browser": "",
+        "appVersion": "",
+        "deployment": "",
+        "dependencies": ""
+      },
+      "notes": "",
+      "includeLogs": true,
+      "includedSectionIds": [
+        "sample-api",
+        "sample-worker"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "source": {
+        "sectionNames": [
+          "orders-api.log",
+          "worker.log"
+        ],
+        "analyzedAt": "2026-01-01T00:00:00.000Z",
+        "errorCount": 10,
+        "warningCount": 3
+      }
+    },
+    "decisions": {
+      "sample-api:s:connection-password:211:229": "keep"
+    }
+  },
+  "shareRecord": {
+    "id": "AbCdEfGhIjKlMnOp",
+    "url": "https://devproof.example/r/AbCdEfGhIjKlMnOp",
+    "title": "TypeError: Cannot read properties of undefined (reading 'total')",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "expiresAt": "2026-01-31T00:00:00.000Z",
+    "deleteToken": "delete-token-for-tests-only"
+  },
+  "shareResponse": {
+    "id": "AbCdEfGhIjKlMnOp",
+    "url": "https://devproof.example/r/AbCdEfGhIjKlMnOp",
+    "deleteToken": "delete-token-for-tests-only",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "expiresAt": "2026-01-31T00:00:00.000Z",
+    "serverRedactions": 2
+  }
+}

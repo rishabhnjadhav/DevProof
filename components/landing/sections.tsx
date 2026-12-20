@@ -93,7 +93,7 @@ export function WorkflowSection() {
           {WORKFLOW.map((step, index) => (
             <div key={step.number} className="relative bg-surface p-5">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] tracking-[0.08em] text-subtle">{step.number}</span>
+                <span className="font-mono text-[11px] tracking-[0.08em] text-subtle">{step.number}</span>
                 <step.icon className="size-4 text-muted" aria-hidden />
               </div>
               <h3 className="mt-8 text-sm font-semibold tracking-[-0.01em] text-foreground">{step.title}</h3>
@@ -125,7 +125,7 @@ const FEATURES = [
     footer: (
       <div className="flex flex-wrap gap-1.5">
         {["TypeError", "pricing.ts:84", "4× repeated", "WARN"].map((chip) => (
-          <span key={chip} className="rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[9px] text-muted">
+          <span key={chip} className="rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-muted">
             {chip}
           </span>
         ))}
@@ -138,7 +138,7 @@ const FEATURES = [
     description:
       "Detects API keys, bearer tokens, passwords, private keys, connection strings, cloud credentials, and optionally email addresses.",
     footer: (
-      <div className="space-y-1 font-mono text-[9px] text-muted">
+      <div className="space-y-1 font-mono text-[10px] text-muted">
         <p className="flex items-center gap-1.5">
           <span className="size-1 rounded-full bg-danger" aria-hidden /> AKIA••••••••3XQ
         </p>
@@ -162,7 +162,7 @@ const FEATURES = [
         ].map((file) => (
           <span
             key={file.label}
-            className="inline-flex items-center gap-1 rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[9px] text-muted"
+            className="inline-flex items-center gap-1 rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-muted"
           >
             <file.icon className="size-2.5" aria-hidden />
             {file.label}
@@ -177,7 +177,7 @@ const FEATURES = [
     description:
       "Nothing is published automatically. Publishing sends a sanitized copy, the server re-scans it, and you get an unguessable URL plus a deletion key.",
     footer: (
-      <div className="flex items-center gap-1.5 text-[10px] text-muted">
+      <div className="flex items-center gap-1.5 text-[11px] text-muted">
         <Lock className="size-3" aria-hidden />
         Sanitized copy only · 30-day default retention
       </div>
@@ -297,7 +297,7 @@ export function PrivacySection() {
               </ul>
             </div>
             <div className="border-t border-border bg-surface px-5 py-3.5 sm:col-span-2">
-              <p className="text-[10px] leading-relaxed text-subtle">
+              <p className="text-[11px] leading-relaxed text-subtle">
                 Secret detection is best-effort, not a guarantee. Review every detection before exporting or
                 publishing. Shared reports are served from this deployment; there are no third-party analytics.
               </p>
@@ -376,7 +376,7 @@ export function FinalCta() {
         <div className="relative overflow-hidden rounded-xl border border-border bg-surface px-6 py-12 text-center sm:px-12">
           <div className="bg-dots pointer-events-none absolute inset-0 opacity-60" aria-hidden />
           <div className="relative">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-subtle">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-subtle">
               <Sparkles className="size-3" aria-hidden />
               Ready when the build breaks
             </span>
@@ -400,7 +400,7 @@ export function FinalCta() {
                 </Button>
               </Link>
             </div>
-            <p className="mt-5 inline-flex items-center gap-1.5 text-[10px] text-subtle">
+            <p className="mt-5 inline-flex items-center gap-1.5 text-[11px] text-subtle">
               <CircleAlert className="size-3" aria-hidden />
               No account, no install, no telemetry.
             </p>
@@ -419,7 +419,7 @@ export function HeroCopy() {
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
           <span className="relative inline-flex size-1.5 rounded-full bg-accent" />
         </span>
-        <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
           Local-first · no account required
         </span>
       </div>

@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "rust-rewrite"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: Node, TypeScript and production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Clean install
+        run: npm ci
+      - name: Tests and differential corpora
+        run: npm test
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
+
+  rust:
+    name: Rust native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Tests and differential corpora
+        run: cargo test --manifest-path rust/Cargo.toml
+      - name: Clippy
+        run: cargo clippy --manifest-path rust/Cargo.toml --all-targets -- -D warnings
+      - name: Formatting
+        run: cargo fmt --manifest-path rust/Cargo.toml --check
+
+  wasm:
+    name: WASM build and parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Build WASM core
+        run: >
+          cargo build --manifest-path rust/Cargo.toml
+          -p devproof-wasm
+          --target wasm32-unknown-unknown
+          --release
+          --config 'profile.release.lto=true'
+          --config 'profile.release.opt-level="z"'
+          --config 'profile.release.codegen-units=1'
+      - name: Install wasm-bindgen CLI
+        run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - name: Generate JS glue
+        run: >
+          wasm-bindgen --target nodejs --out-dir /tmp/devproof-wasm
+          rust/target/wasm32-unknown-unknown/release/devproof_wasm.wasm
+      - name: Replay every corpus through WASM
+        run: node scripts/wasm-smoke.mjs /tmp/devproof-wasm/devproof_wasm.js

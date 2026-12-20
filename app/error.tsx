@@ -19,7 +19,7 @@ export default function ErrorPage({ error }: { error: Error }) {
         Something went wrong. {message}
       </p>
       {!stack && (
-        <p className="mt-4 text-[10px] text-subtle">If this problem persists, try returning to the <a href="/workspace" className="text-accent hover:underline">workspace</a>.</p>
+        <p className="mt-4 text-[11px] text-subtle">If this problem persists, try returning to the <a href="/workspace" className="text-accent hover:underline">workspace</a>.</p>
       )}
     </div>
   );
