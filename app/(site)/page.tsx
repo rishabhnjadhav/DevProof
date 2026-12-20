@@ -18,7 +18,7 @@ export default function LandingPage() {
             <HeroCopy />
             <div className="animate-in" style={{ animationDelay: "120ms" }}>
               <HeroDemo />
-              <p className="mt-3 px-1 text-center text-[10px] text-subtle lg:text-left">
+              <p className="mt-3 px-1 text-center text-[11px] text-subtle lg:text-left">
                 This demo runs the real analyzer and redaction engine on sample data.
               </p>
             </div>

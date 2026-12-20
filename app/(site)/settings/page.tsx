@@ -170,7 +170,7 @@ export default function SettingsPage({
 
           <div className="panel overflow-hidden">
             <div className="flex items-start gap-2.5 border-b border-border px-4 py-3">
-              <Badge variant="outline" mono className="size-3.5 text-[10px]">
+              <Badge variant="outline" mono className="size-3.5 text-[11px]">
                 {settings.showLineNumbers ? "on" : "off"}
               </Badge>
               <h2 className="text-sm font-semibold text-foreground">Show line numbers</h2>
@@ -190,10 +190,10 @@ export default function SettingsPage({
 
           <div className="panel overflow-hidden">
             <div className="flex items-start gap-2.5 border-b border-border px-4 py-3">
-              <span className="text-[10px] text-muted">Redaction preferences</span>
+              <span className="text-[11px] text-muted">Redaction preferences</span>
             </div>
             <div className="p-4">
-              <p className="text-[10px] leading-relaxed text-muted">
+              <p className="text-[11px] leading-relaxed text-muted">
                 These controls determine which patterns are active during scanning. "Keep" restores false positives
                 that the server re-scans and re-redacts anyway.
               </p>
@@ -210,7 +210,7 @@ export default function SettingsPage({
                 ].map(({ label, key }) => {
                   const preferenceKey = key as Exclude<keyof RedactionPreferences, "customPatterns">;
                   return (
-                    <label key={key} className="flex items-center gap-3 rounded-md border border-border bg-surface-2/40 px-3 py-2 text-[10px] leading-relaxed">
+                    <label key={key} className="flex items-center gap-3 rounded-md border border-border bg-surface-2/40 px-3 py-2 text-[11px] leading-relaxed">
                       <input
                         type="checkbox"
                         checked={settings.redaction[preferenceKey] ?? true}
@@ -225,12 +225,12 @@ export default function SettingsPage({
                 })}
                 {patternsList.length > 0 ? (
                   <div className="mt-2 rounded-md border border-border bg-surface-2/40 p-3">
-                    <p className="text-[10px] text-muted">Custom patterns</p>
+                    <p className="text-[11px] text-muted">Custom patterns</p>
                     <ul className="space-y-1.5">
                       {patternsList.map((pattern) => (
-                        <li key={pattern.id} className="flex items-center gap-2 text-[9px] text-subtle">
+                        <li key={pattern.id} className="flex items-center gap-2 text-[10px] text-subtle">
                           <span className="flex-1 truncate">{pattern.name}</span>
-                          <Badge variant="outline" className="px-1.5 py-0 text-[8px]">{pattern.id}</Badge>
+                          <Badge variant="outline" className="px-1.5 py-0 text-[10px]">{pattern.id}</Badge>
                           <Button variant="ghost" size="icon" onClick={() => handleRemovePattern(pattern.id)} aria-label="Remove pattern">
                             <Trash2 className="size-3" aria-hidden />
                           </Button>
@@ -245,7 +245,7 @@ export default function SettingsPage({
 
           <div className="panel overflow-hidden">
             <div className="flex items-start gap-2.5 border-b border-border px-4 py-3">
-              <span className="text-[10px] text-muted">File limits</span>
+              <span className="text-[11px] text-muted">File limits</span>
             </div>
             <div className="p-4">
               <Field label="Max file size (MB)" htmlFor="settings-max-file" hint="Per-file upload limit. 0.25 to 5. Default 2.">
@@ -345,7 +345,7 @@ export default function SettingsPage({
                 aria-label="Regex flags"
               />
               {validateError ? (
-                <p className="text-[9px] text-warning">{validateError}</p>
+                <p className="text-[10px] text-warning">{validateError}</p>
               ) : null}
               <p className="text-xs text-subtle">
                 {"Must not contain nested quantifiers that freeze the browser. "}
@@ -383,10 +383,10 @@ export default function SettingsPage({
         <aside className="space-y-3">
           <div className="panel overflow-hidden">
             <div className="flex items-start gap-2.5 border-b border-border px-4 py-3">
-              <span className="text-[10px] text-muted">Export fallback</span>
+              <span className="text-[11px] text-muted">Export fallback</span>
             </div>
             <div className="p-4">
-              <p className="text-[10px] leading-relaxed text-muted">
+              <p className="text-[11px] leading-relaxed text-muted">
                 Export formats available locally even when sharing is disabled.
               </p>
               <ul className="mt-2 space-y-1.5">

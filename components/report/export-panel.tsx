@@ -111,11 +111,11 @@ export function ExportPanel({
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-1.5">
                   <span className="text-[11px] font-medium text-foreground">{format.label}</span>
-                  <span className="font-mono text-[8.5px] uppercase tracking-[0.06em] text-subtle">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-subtle">
                     .{format.extension}
                   </span>
                 </span>
-                <span className="mt-0.5 block text-[9.5px] leading-relaxed text-subtle">{format.description}</span>
+                <span className="mt-0.5 block text-[10px] leading-relaxed text-subtle">{format.description}</span>
               </span>
               <Download className="mt-1 size-3 shrink-0 text-subtle" aria-hidden />
             </button>
@@ -123,7 +123,7 @@ export function ExportPanel({
         })}
 
         {missingRequired > 0 ? (
-          <p className="flex items-start gap-1.5 rounded-md border border-warning/20 bg-warning-soft px-2.5 py-2 text-[9.5px] leading-relaxed text-warning">
+          <p className="flex items-start gap-1.5 rounded-md border border-warning/20 bg-warning-soft px-2.5 py-2 text-[10px] leading-relaxed text-warning">
             <TriangleAlert className="mt-0.5 size-3 shrink-0" aria-hidden />
             {missingRequired === 1
               ? "One required field is missing."
@@ -133,7 +133,7 @@ export function ExportPanel({
         ) : null}
 
         <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
-          <span className="inline-flex items-center gap-1 text-[9px] text-subtle">
+          <span className="inline-flex items-center gap-1 text-[10px] text-subtle">
             <ShieldCheck className="size-3" aria-hidden />
             Generated in this browser
           </span>
@@ -177,7 +177,7 @@ export function ExportPanel({
           </>
         }
       >
-        <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-surface-2 p-3 font-mono text-[10.5px] leading-relaxed text-muted">
+        <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-surface-2 p-3 font-mono text-[11px] leading-relaxed text-muted">
           {preview}
         </pre>
       </Dialog>

@@ -371,7 +371,7 @@ export function WorkspaceClient() {
           <div className="flex items-center gap-2">
             <p className="mono-label">Workspace</p>
             <span className="size-0.5 rounded-full bg-subtle" aria-hidden />
-            <span className="inline-flex items-center gap-1.5 text-[10px] text-subtle" aria-live="polite">
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-subtle" aria-live="polite">
               <span
                 className={cn(
                   "size-1.5 rounded-full",
@@ -418,7 +418,7 @@ export function WorkspaceClient() {
           <li key={step.label} className="flex flex-1 items-center gap-2">
             <div
               className={cn(
-                "flex h-7 items-center gap-2 rounded-full border px-2.5 text-[10px] font-medium transition-colors",
+                "flex h-7 items-center gap-2 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
                 step.complete
                   ? "border-success/25 bg-success-soft text-success"
                   : index === 0
@@ -427,7 +427,7 @@ export function WorkspaceClient() {
               )}
               aria-current={index === 0 ? "step" : undefined}
             >
-              <span className="grid size-4 place-items-center rounded-full border border-current/20 text-[8px]">
+              <span className="grid size-4 place-items-center rounded-full border border-current/20 text-[10px]">
                 {step.complete ? <Check className="size-2.5" aria-hidden /> : step.number}
               </span>
               {step.label}
@@ -443,7 +443,7 @@ export function WorkspaceClient() {
             <div>
               <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
                 Log sections
-                <span className="rounded-full border border-border bg-surface px-1.5 py-0.5 font-mono text-[9px] text-subtle">
+                <span className="rounded-full border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-subtle">
                   {sections.length}/{settings.files.maxSections}
                 </span>
               </h2>
@@ -548,7 +548,7 @@ export function WorkspaceClient() {
                 <h2 className="text-xs font-semibold text-foreground">Analysis summary</h2>
               </div>
               {analysis ? (
-                <Badge variant={stale ? "warning" : "success"} className="px-1.5 py-0 text-[9px]">
+                <Badge variant={stale ? "warning" : "success"} className="px-1.5 py-0 text-[10px]">
                   {stale ? "Stale" : "Current"}
                 </Badge>
               ) : null}
@@ -558,17 +558,17 @@ export function WorkspaceClient() {
                 <div className="flex flex-col items-center justify-center py-8 text-center" aria-live="polite">
                   <Loader2 className="size-5 animate-spin text-accent" aria-hidden />
                   <p className="mt-3 text-xs font-medium text-foreground">Analyzing logs…</p>
-                  <p className="mt-1 text-[10px] text-subtle">Parsing lines, frames, and sensitive values.</p>
+                  <p className="mt-1 text-[11px] text-subtle">Parsing lines, frames, and sensitive values.</p>
                 </div>
               ) : analysis ? (
                 <div className="space-y-3">
                   {stale ? (
                     <div className="rounded-md border border-warning/25 bg-warning-soft px-2.5 py-2">
-                      <p className="flex items-center gap-1.5 text-[10px] font-medium text-warning">
+                      <p className="flex items-center gap-1.5 text-[11px] font-medium text-warning">
                         <TriangleAlert className="size-3" aria-hidden />
                         Logs changed since this analysis.
                       </p>
-                      <p className="mt-1 text-[10px] leading-relaxed text-warning/90">
+                      <p className="mt-1 text-[11px] leading-relaxed text-warning/90">
                         Re-run it before creating a report so findings and secrets match the current text.
                       </p>
                       <Button size="xs" className="mt-2" onClick={runAnalysis}>
@@ -585,7 +585,7 @@ export function WorkspaceClient() {
                       { label: "Secrets", value: stale ? "—" : scan.total },
                     ].map((stat) => (
                       <div key={stat.label} className="bg-surface px-2.5 py-2">
-                        <p className="text-[9px] uppercase tracking-[0.07em] text-subtle">{stat.label}</p>
+                        <p className="text-[10px] uppercase tracking-[0.07em] text-subtle">{stat.label}</p>
                         <p className="mt-0.5 text-base font-semibold tabular-nums tracking-[-0.02em] text-foreground">
                           {stat.value}
                         </p>
@@ -595,16 +595,16 @@ export function WorkspaceClient() {
 
                   {primaryError ? (
                     <div className="rounded-md border border-danger/20 bg-danger-soft/60 px-2.5 py-2">
-                      <p className="text-[9px] uppercase tracking-[0.07em] text-danger">Primary error</p>
-                      <p className="mt-1 line-clamp-2 font-mono text-[10px] leading-relaxed text-foreground">
+                      <p className="text-[10px] uppercase tracking-[0.07em] text-danger">Primary error</p>
+                      <p className="mt-1 line-clamp-2 font-mono text-[11px] leading-relaxed text-foreground">
                         {truncate(primaryError.message, 120)}
                       </p>
-                      <p className="mt-1 text-[9px] text-subtle">
+                      <p className="mt-1 text-[10px] text-subtle">
                         {primaryError.sectionName} · line {primaryError.line}
                       </p>
                     </div>
                   ) : (
-                    <p className="rounded-md border border-border bg-surface-2/40 px-2.5 py-2 text-[10px] leading-relaxed text-muted">
+                    <p className="rounded-md border border-border bg-surface-2/40 px-2.5 py-2 text-[11px] leading-relaxed text-muted">
                       No error-level lines were detected. The report will mark missing fields rather than invent
                       them.
                     </p>
@@ -616,16 +616,16 @@ export function WorkspaceClient() {
                       onClick={handleReviewSecrets}
                       className="flex w-full items-center justify-between rounded-md border border-border bg-surface-2/40 px-2.5 py-2 text-left transition-colors hover:bg-surface-2"
                     >
-                      <span className="flex items-center gap-1.5 text-[10px] text-foreground">
+                      <span className="flex items-center gap-1.5 text-[11px] text-foreground">
                         <Fingerprint className="size-3 text-accent" aria-hidden />
                         {redaction.summary.redacted} redacted · {redaction.summary.kept} kept
                       </span>
-                      <span className="text-[9px] text-accent">Review</span>
+                      <span className="text-[10px] text-accent">Review</span>
                     </button>
                   ) : null}
 
                   {analysis.truncated ? (
-                    <p className="text-[9px] leading-relaxed text-warning">
+                    <p className="text-[10px] leading-relaxed text-warning">
                       Analysis limits were reached. See the notes in Findings; the original logs are preserved.
                     </p>
                   ) : null}
@@ -651,7 +651,7 @@ export function WorkspaceClient() {
                   <ul className="mt-3 space-y-1.5">
                     {["Preserves the original text", "Links findings to section and line", "Never executes uploads"].map(
                       (item) => (
-                        <li key={item} className="flex items-start gap-1.5 text-[10px] text-subtle">
+                        <li key={item} className="flex items-start gap-1.5 text-[11px] text-subtle">
                           <Check className="mt-0.5 size-3 shrink-0 text-success" aria-hidden />
                           {item}
                         </li>
@@ -668,11 +668,11 @@ export function WorkspaceClient() {
               <Lock className="size-3.5 text-muted" aria-hidden />
               <h2 className="text-xs font-semibold text-foreground">Local by default</h2>
             </div>
-            <p className="mt-2 text-[10px] leading-relaxed text-muted">
+            <p className="mt-2 text-[11px] leading-relaxed text-muted">
               Logs, analysis, redaction decisions, and drafts stay in this browser. Exports are generated locally.
               Only an explicit publish sends a sanitized copy to the server.
             </p>
-            <Link href="/settings#privacy" className="mt-2 inline-flex text-[10px] text-accent hover:underline">
+            <Link href="/settings#privacy" className="mt-2 inline-flex text-[11px] text-accent hover:underline">
               Read the privacy model
             </Link>
           </div>
@@ -680,9 +680,9 @@ export function WorkspaceClient() {
           <div className="rounded-lg border border-border bg-surface-2/30 px-3.5 py-3">
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="size-3.5 text-success" aria-hidden />
-              <p className="text-[10px] font-medium text-foreground">Before you export</p>
+              <p className="text-[11px] font-medium text-foreground">Before you export</p>
             </div>
-            <ul className="mt-2 space-y-1.5 text-[10px] leading-relaxed text-subtle">
+            <ul className="mt-2 space-y-1.5 text-[11px] leading-relaxed text-subtle">
               <li className="flex items-start gap-1.5">
                 <span className="mt-1.5 size-1 shrink-0 rounded-full bg-subtle" aria-hidden />
                 Review every detected secret; restore false positives.
@@ -754,7 +754,13 @@ export function WorkspaceClient() {
 
 function WorkspaceSkeleton() {
   return (
-    <div className="mx-auto max-w-[1240px] px-5 py-10" aria-busy="true" aria-label="Loading workspace">
+    <div
+      className="mx-auto max-w-[1240px] px-5 py-10"
+      role="status"
+      aria-busy="true"
+      aria-label="Loading workspace"
+    >
+      <span className="sr-only">Loading workspace…</span>
       <div className="h-3 w-24 animate-pulse rounded bg-surface-2" />
       <div className="mt-4 h-9 w-96 max-w-full animate-pulse rounded bg-surface-2" />
       <div className="mt-3 h-4 w-[32rem] max-w-full animate-pulse rounded bg-surface-2" />

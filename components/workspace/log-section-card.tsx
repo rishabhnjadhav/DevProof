@@ -51,7 +51,7 @@ export function LogSectionCard({
         <Badge variant="outline" mono className="hidden sm:inline-flex">
           {section.source === "upload" ? "uploaded" : "pasted"}
         </Badge>
-        <span className="hidden font-mono text-[10px] tabular-nums text-subtle sm:inline">
+        <span className="hidden font-mono text-[11px] tabular-nums text-subtle sm:inline">
           {pluralize(lineCount, "line")} · {formatBytes(section.bytes)}
         </span>
         <div className="ml-auto flex items-center gap-0.5">
@@ -90,9 +90,9 @@ export function LogSectionCard({
             spellCheck={false}
             aria-label={`Content for ${section.name}`}
             aria-invalid={invalid || undefined}
-            className="block max-h-[460px] min-h-[190px] w-full resize-y rounded-md border border-border bg-surface-2/35 px-3 py-2.5 font-mono text-[11.5px] leading-[1.7] text-foreground transition-colors placeholder:font-sans placeholder:text-xs placeholder:text-subtle hover:border-border-strong focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-[var(--dp-ring)]"
+            className="block max-h-[460px] min-h-[190px] w-full resize-y rounded-md border border-border bg-surface-2/35 px-3 py-2.5 font-mono text-[12px] leading-[1.7] text-foreground transition-colors placeholder:font-sans placeholder:text-xs placeholder:text-subtle hover:border-border-strong focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-[var(--dp-ring)]"
           />
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 px-0.5 text-[10px] text-subtle">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 px-0.5 text-[11px] text-subtle">
             <span className="font-mono tabular-nums sm:hidden">
               {pluralize(lineCount, "line")} · {formatBytes(section.bytes)}
             </span>

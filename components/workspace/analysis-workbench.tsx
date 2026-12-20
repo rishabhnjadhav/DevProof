@@ -93,7 +93,7 @@ export function AnalysisWorkbench({
             <h2 className="text-sm font-semibold text-foreground">Analysis</h2>
             {stale ? <Badge variant="warning">Logs changed</Badge> : <Badge variant="success">Current</Badge>}
           </div>
-          <p className="mt-0.5 text-[10px] text-subtle">
+          <p className="mt-0.5 text-[11px] text-subtle">
             Analyzed {formatDateTime(analysis.analyzedAt)} · {analysis.totalLines.toLocaleString("en-US")} lines ·{" "}
             {analysis.sections.length} section{analysis.sections.length === 1 ? "" : "s"}
           </p>
@@ -128,7 +128,7 @@ export function AnalysisWorkbench({
             )}
           >
             {tab.label}
-            <span className="rounded-full bg-surface-2 px-1.5 py-0.5 text-[9px] tabular-nums text-muted">{tab.count}</span>
+            <span className="rounded-full bg-surface-2 px-1.5 py-0.5 text-[10px] tabular-nums text-muted">{tab.count}</span>
             {activeTab === tab.id ? <span className="absolute inset-x-2 -bottom-px h-px bg-accent" aria-hidden /> : null}
           </button>
         ))}
@@ -149,7 +149,7 @@ export function AnalysisWorkbench({
                 <span className="text-warning">{redaction.summary.kept} kept</span>
               </p>
               <div className="ml-auto flex items-center gap-1.5">
-                <Link href="/settings#redaction" className="text-[10px] text-accent hover:underline">
+                <Link href="/settings#redaction" className="text-[11px] text-accent hover:underline">
                   Manage patterns
                 </Link>
                 <Button size="xs" variant="ghost" onClick={onResetDecisions} disabled={Object.keys(decisions).length === 0}>
@@ -161,7 +161,7 @@ export function AnalysisWorkbench({
             {scan.issues.length > 0 ? (
               <div className="mt-2 rounded-md border border-warning/25 bg-warning-soft px-3 py-2">
                 {scan.issues.map((issue) => (
-                  <p key={issue} className="text-[10px] leading-relaxed text-warning">
+                  <p key={issue} className="text-[11px] leading-relaxed text-warning">
                     {issue}
                   </p>
                 ))}
@@ -186,7 +186,7 @@ export function AnalysisWorkbench({
                     type="button"
                     onClick={() => setCategoryFilter("all")}
                     className={cn(
-                      "rounded-full border px-2 py-0.5 text-[10px] transition-colors",
+                      "rounded-full border px-2 py-0.5 text-[11px] transition-colors",
                       categoryFilter === "all"
                         ? "border-accent/30 bg-accent-soft text-accent"
                         : "border-border text-muted hover:bg-surface-2",
@@ -200,7 +200,7 @@ export function AnalysisWorkbench({
                       type="button"
                       onClick={() => setCategoryFilter(category)}
                       className={cn(
-                        "rounded-full border px-2 py-0.5 text-[10px] transition-colors",
+                        "rounded-full border px-2 py-0.5 text-[11px] transition-colors",
                         categoryFilter === category
                           ? "border-accent/30 bg-accent-soft text-accent"
                           : "border-border text-muted hover:bg-surface-2",
@@ -228,13 +228,13 @@ export function AnalysisWorkbench({
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <p className="text-[11px] font-medium text-foreground">{secret.patternName}</p>
-                              <Badge variant="outline" className="px-1.5 py-0 text-[9px]">
+                              <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
                                 {SECRET_CATEGORY_LABELS[secret.category]}
                               </Badge>
-                              {secret.custom ? <Badge variant="accent" className="px-1.5 py-0 text-[9px]">custom</Badge> : null}
-                              {isKept ? <Badge variant="warning" className="px-1.5 py-0 text-[9px]">kept</Badge> : null}
+                              {secret.custom ? <Badge variant="accent" className="px-1.5 py-0 text-[10px]">custom</Badge> : null}
+                              {isKept ? <Badge variant="warning" className="px-1.5 py-0 text-[10px]">kept</Badge> : null}
                             </div>
-                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-subtle">
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-subtle">
                               <span>{sectionNames.get(secret.sectionId) ?? "Log"}</span>
                               <span>·</span>
                               <button
@@ -245,7 +245,7 @@ export function AnalysisWorkbench({
                                 line {secret.line}
                               </button>
                               <span>·</span>
-                              <code className="rounded border border-border bg-surface-2 px-1 py-0.5 font-mono text-[9px] text-muted">
+                              <code className="rounded border border-border bg-surface-2 px-1 py-0.5 font-mono text-[10px] text-muted">
                                 {isRevealed ? secret.value : secret.masked}
                               </code>
                               <button
@@ -258,14 +258,14 @@ export function AnalysisWorkbench({
                                     return next;
                                   })
                                 }
-                                className="inline-flex items-center gap-1 text-[9px] text-subtle hover:text-foreground"
+                                className="inline-flex items-center gap-1 text-[10px] text-subtle hover:text-foreground"
                                 aria-label={isRevealed ? "Hide value" : "Reveal value locally"}
                               >
                                 {isRevealed ? <EyeOff className="size-3" aria-hidden /> : <Eye className="size-3" aria-hidden />}
                                 {isRevealed ? "hide" : "reveal"}
                               </button>
                             </div>
-                            <p className="mt-1 font-mono text-[9px] text-subtle">
+                            <p className="mt-1 font-mono text-[10px] text-subtle">
                               replaced with <span className="text-accent">{secret.placeholder}</span>
                             </p>
                           </div>
@@ -279,7 +279,7 @@ export function AnalysisWorkbench({
                               aria-pressed={!isKept}
                               onClick={() => onDecision(secret.id, "redact")}
                               className={cn(
-                                "rounded px-2 py-1 text-[9px] font-medium transition-colors",
+                                "rounded px-2 py-1 text-[10px] font-medium transition-colors",
                                 !isKept ? "bg-surface text-foreground shadow-sm" : "text-subtle hover:text-muted",
                               )}
                             >
@@ -290,7 +290,7 @@ export function AnalysisWorkbench({
                               aria-pressed={isKept}
                               onClick={() => onDecision(secret.id, "keep")}
                               className={cn(
-                                "rounded px-2 py-1 text-[9px] font-medium transition-colors",
+                                "rounded px-2 py-1 text-[10px] font-medium transition-colors",
                                 isKept ? "bg-warning-soft text-warning shadow-sm" : "text-subtle hover:text-muted",
                               )}
                             >
@@ -302,7 +302,7 @@ export function AnalysisWorkbench({
                     );
                   })}
                 </ul>
-                <p className="mt-2 text-[10px] leading-relaxed text-subtle">
+                <p className="mt-2 text-[11px] leading-relaxed text-subtle">
                   “Keep” marks a false positive. Kept values still appear in the log preview and exports. Published
                   reports are independently re-scanned and may redact them anyway.
                 </p>
@@ -333,8 +333,8 @@ export function AnalysisWorkbench({
               {redaction.sections.map((section) => (
                 <div key={section.sectionId} className="overflow-hidden rounded-md border border-border">
                   <div className="flex items-center gap-2 border-b border-border bg-surface-2/50 px-2.5 py-1.5">
-                    <p className="min-w-0 flex-1 truncate font-mono text-[10px] text-muted">{section.name}</p>
-                    <span className="text-[9px] text-subtle">{pluralize(section.redactions, "redaction")}</span>
+                    <p className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted">{section.name}</p>
+                    <span className="text-[10px] text-subtle">{pluralize(section.redactions, "redaction")}</span>
                   </div>
                   <LogView
                     content={section.content}
@@ -346,7 +346,7 @@ export function AnalysisWorkbench({
                 </div>
               ))}
             </div>
-            <p className="mt-2 text-[10px] leading-relaxed text-subtle">
+            <p className="mt-2 text-[11px] leading-relaxed text-subtle">
               Exports include this sanitized text. Report fields are re-scanned separately when you export or
               publish.
             </p>
@@ -386,7 +386,7 @@ function FindingsTab({
           { label: "Repeated", value: analysis.repeated.length, icon: Layers, tone: "text-muted" },
         ].map((stat) => (
           <div key={stat.label} className="rounded-md border border-border bg-surface-2/40 px-3 py-2">
-            <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.08em] text-subtle">
+            <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.08em] text-subtle">
               <stat.icon className={cn("size-3", stat.tone)} aria-hidden />
               {stat.label}
             </div>
@@ -398,7 +398,7 @@ function FindingsTab({
       {analysis.notes.length > 0 ? (
         <ul className="space-y-1 rounded-md border border-border bg-surface-2/30 px-3 py-2">
           {analysis.notes.map((note) => (
-            <li key={note} className="flex items-start gap-1.5 text-[10px] leading-relaxed text-subtle">
+            <li key={note} className="flex items-start gap-1.5 text-[11px] leading-relaxed text-subtle">
               <span className="mt-1.5 size-1 shrink-0 rounded-full bg-subtle" aria-hidden />
               {note}
             </li>
@@ -409,12 +409,12 @@ function FindingsTab({
       <div>
         <div className="mb-1.5 flex items-center justify-between">
           <h3 className="text-[11px] font-semibold text-foreground">Errors</h3>
-          <span className="text-[10px] text-subtle">{pluralize(analysis.errors.length, "finding")}</span>
+          <span className="text-[11px] text-subtle">{pluralize(analysis.errors.length, "finding")}</span>
         </div>
         {analysis.errors.length === 0 ? (
           <div className="rounded-md border border-border bg-surface-2/40 px-3 py-5 text-center">
             <p className="text-[11px] text-muted">No error-level lines were detected.</p>
-            <p className="mt-1 text-[10px] text-subtle">
+            <p className="mt-1 text-[11px] text-subtle">
               The report will mark the error message and stack trace as not detected rather than inventing them.
             </p>
           </div>
@@ -427,12 +427,12 @@ function FindingsTab({
                 open={index === 0}
               >
                 <summary className="flex cursor-pointer list-none items-start gap-2.5 px-3 py-2 [&::-webkit-details-marker]:hidden">
-                  <Badge variant={error.level === "fatal" ? "danger" : "danger"} className="mt-0.5 shrink-0 px-1.5 py-0 text-[9px]">
+                  <Badge variant={error.level === "fatal" ? "danger" : "danger"} className="mt-0.5 shrink-0 px-1.5 py-0 text-[10px]">
                     {error.level === "fatal" ? "FATAL" : "ERROR"}
                   </Badge>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-mono text-[11px] text-foreground">{error.message}</p>
-                    <p className="mt-0.5 text-[9px] text-subtle">
+                    <p className="mt-0.5 text-[10px] text-subtle">
                       {error.sectionName} · line {error.line}
                       {error.exceptionType ? ` · ${error.exceptionType}` : ""}
                       {error.frameCount > 0 ? ` · ${pluralize(error.frameCount, "frame")}` : ""}
@@ -446,21 +446,21 @@ function FindingsTab({
                       View source line
                     </Button>
                     {error.timestamp ? (
-                      <Badge variant="outline" mono className="px-1.5 py-0 text-[9px]">
+                      <Badge variant="outline" mono className="px-1.5 py-0 text-[10px]">
                         {error.timestamp}
                       </Badge>
                     ) : null}
                   </div>
                   <div>
                     <p className="mono-label mb-1">Raw line</p>
-                    <pre className="log-surface max-h-32 overflow-auto whitespace-pre-wrap break-words p-2 text-[10px] text-muted">
+                    <pre className="log-surface max-h-32 overflow-auto whitespace-pre-wrap break-words p-2 text-[11px] text-muted">
                       {error.raw}
                     </pre>
                   </div>
                   {error.stack ? (
                     <div>
                       <p className="mono-label mb-1">Stack trace</p>
-                      <pre className="log-surface max-h-52 overflow-auto whitespace-pre-wrap break-words p-2 text-[10px] text-muted">
+                      <pre className="log-surface max-h-52 overflow-auto whitespace-pre-wrap break-words p-2 text-[11px] text-muted">
                         {error.stack}
                       </pre>
                     </div>
@@ -480,15 +480,15 @@ function FindingsTab({
               <li key={warning.id} className="flex items-start gap-2 bg-surface px-3 py-2">
                 <AlertTriangle className="mt-0.5 size-3 shrink-0 text-warning" aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-mono text-[10px] text-muted">{warning.message}</p>
-                  <p className="mt-0.5 text-[9px] text-subtle">
+                  <p className="truncate font-mono text-[11px] text-muted">{warning.message}</p>
+                  <p className="mt-0.5 text-[10px] text-subtle">
                     {warning.sectionName} · line {warning.line}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onPeek({ sectionId: warning.sectionId, line: warning.line })}
-                  className="text-[9px] text-accent hover:underline"
+                  className="text-[10px] text-accent hover:underline"
                 >
                   view
                 </button>
@@ -505,12 +505,12 @@ function FindingsTab({
             {repeated.map((group) => (
               <li key={group.key} className="rounded-md border border-border bg-surface px-3 py-2">
                 <div className="flex items-start gap-2">
-                  <Badge variant="warning" className="shrink-0 px-1.5 py-0 text-[9px]">
+                  <Badge variant="warning" className="shrink-0 px-1.5 py-0 text-[10px]">
                     {group.count}×
                   </Badge>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-mono text-[10px] text-muted">{group.message}</p>
-                    <p className="mt-0.5 text-[9px] text-subtle">
+                    <p className="truncate font-mono text-[11px] text-muted">{group.message}</p>
+                    <p className="mt-0.5 text-[10px] text-subtle">
                       {group.occurrences
                         .slice(0, 4)
                         .map((occurrence) => `${sectionNames.get(occurrence.sectionId) ?? "Log"}:${occurrence.line}`)
@@ -529,12 +529,12 @@ function FindingsTab({
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <h3 className="text-[11px] font-semibold text-foreground">Stack frames</h3>
-            <span className="text-[9px] text-subtle">
+            <span className="text-[10px] text-subtle">
               showing {frames.length} of {analysis.frames.length}
             </span>
           </div>
           <div className="max-h-[40vh] overflow-auto rounded-md border border-border sm:max-h-72">
-            <table className="w-full text-left text-[10px]">
+            <table className="w-full text-left text-[11px]">
               <thead className="sticky top-0 bg-surface-2 text-subtle">
                 <tr>
                   <th className="px-2.5 py-1.5 font-medium">Function</th>
@@ -561,7 +561,7 @@ function FindingsTab({
                     <td className="px-2.5 py-1.5 text-right">
                       <button
                         type="button"
-                        className="text-[9px] text-accent hover:underline"
+                        className="text-[10px] text-accent hover:underline"
                         onClick={() => onPeek({ sectionId: frame.sectionId, line: frame.line })}
                       >
                         view
@@ -576,7 +576,7 @@ function FindingsTab({
             <button
               type="button"
               onClick={() => setShowAllFrames((value) => !value)}
-              className="mt-1.5 text-[10px] text-accent hover:underline"
+              className="mt-1.5 text-[11px] text-accent hover:underline"
             >
               {showAllFrames ? "Show fewer frames" : "Show all frames"}
             </button>
@@ -592,7 +592,7 @@ function FindingsTab({
             </summary>
             <ul className="mt-2 max-h-44 space-y-1 overflow-y-auto">
               {analysis.files.slice(0, 40).map((file) => (
-                <li key={`${file.path}:${file.line ?? ""}:${file.column ?? ""}`} className="font-mono text-[9px] text-muted">
+                <li key={`${file.path}:${file.line ?? ""}:${file.column ?? ""}`} className="font-mono text-[10px] text-muted">
                   {file.path}
                   {file.line ? `:${file.line}` : ""}
                   {file.column ? `:${file.column}` : ""}{" "}
@@ -609,7 +609,7 @@ function FindingsTab({
             </summary>
             <ul className="mt-2 max-h-44 space-y-1 overflow-y-auto">
               {analysis.timestamps.slice(0, 30).map((timestamp) => (
-                <li key={timestamp.id} className="font-mono text-[9px] text-muted">
+                <li key={timestamp.id} className="font-mono text-[10px] text-muted">
                   {timestamp.value} <span className="text-subtle">· line {timestamp.line}</span>
                 </li>
               ))}
@@ -623,7 +623,7 @@ function FindingsTab({
             </summary>
             <ul className="mt-2 max-h-52 space-y-1 overflow-y-auto">
               {analysis.related.slice(0, 40).map((entry) => (
-                <li key={`${entry.sectionId}:${entry.line}`} className="flex items-start gap-2 text-[9px]">
+                <li key={`${entry.sectionId}:${entry.line}`} className="flex items-start gap-2 text-[10px]">
                   <span className="shrink-0 font-mono text-subtle">
                     {sectionNames.get(entry.sectionId) ?? "Log"}:{entry.line}
                   </span>
@@ -682,7 +682,7 @@ function SourcePeekDialog({
                   isTarget && "border-l-accent bg-accent-soft/60",
                 )}
               >
-                <span className="w-8 shrink-0 select-none pt-px text-right font-mono text-[9px] tabular-nums text-subtle">
+                <span className="w-8 shrink-0 select-none pt-px text-right font-mono text-[10px] tabular-nums text-subtle">
                   {lineNumber}
                 </span>
                 <span className={cn("min-w-0 whitespace-pre-wrap break-words font-mono", isTarget ? "text-foreground" : "text-muted")}>

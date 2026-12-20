@@ -39,6 +39,7 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
           <Link
             href="/workspace"
+            aria-current={pathname.startsWith("/workspace") ? "page" : undefined}
             className={cn(
               "rounded-md px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2 hover:text-foreground",
               pathname.startsWith("/workspace") ? "text-foreground" : "text-muted",
@@ -50,6 +51,11 @@ export function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
+              aria-current={
+                link.href.startsWith("/settings") && pathname.startsWith("/settings")
+                  ? "page"
+                  : undefined
+              }
               className="rounded-md px-2.5 py-1.5 text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
             >
               {link.label}
@@ -86,6 +92,13 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={
+                  link.href.startsWith("/workspace") && pathname.startsWith("/workspace")
+                    ? "page"
+                    : link.href.startsWith("/settings") && pathname.startsWith("/settings")
+                      ? "page"
+                      : undefined
+                }
                 className="rounded-md px-2 py-2.5 text-sm text-muted hover:bg-surface-2 hover:text-foreground"
               >
                 {link.label}
