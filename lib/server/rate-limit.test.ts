@@ -41,14 +41,11 @@ describe("rateLimit", () => {
     expect(third.retryAfterSeconds).toBeGreaterThan(0);
   });
 
-  it("starts a new window after expiry", () => {
+  it("starts a new window after expiry", async () => {
     const key = `test-${Math.random()}`;
-    expect(rateLimit(key, 1, 1).ok).toBe(true);
-    expect(rateLimit(key, 1, 1).ok).toBe(false);
-    const started = Date.now();
-    while (Date.now() - started < 5) {
-      // wait for the 1ms window to expire
-    }
-    expect(rateLimit(key, 1, 1).ok).toBe(true);
+    expect(rateLimit(key, 1, 5).ok).toBe(true);
+    expect(rateLimit(key, 1, 5).ok).toBe(false);
+    await new Promise((resolve) => setTimeout(resolve, 15));
+    expect(rateLimit(key, 1, 5).ok).toBe(true);
   });
 });
