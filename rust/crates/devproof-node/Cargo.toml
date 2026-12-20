@@ -1,0 +1,17 @@
+[package]
+name = "devproof-node"
+description = "napi-rs adapter for the DevProof Rust core (Node.js only)."
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+devproof-core = { path = "../devproof-core" }
+napi = { version = "3.17", default-features = false, features = ["napi9"] }
+napi-derive = "3.8"
+serde.workspace = true
+
+[build-dependencies]
+napi-build = "2.7"
