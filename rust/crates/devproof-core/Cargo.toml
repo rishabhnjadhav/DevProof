@@ -5,5 +5,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+icu_collator = "2.4"
+regress = "0.12"
 serde.workspace = true
 serde_json.workspace = true

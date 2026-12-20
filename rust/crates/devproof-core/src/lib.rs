@@ -9,9 +9,16 @@
 //! are part of DevProof's persisted and published report format. Changes to
 //! them require a version bump and re-recorded fixtures.
 
+pub mod analysis;
+pub mod js;
 pub mod json;
 pub mod types;
 
+pub use analysis::{
+    analyze_logs, analyze_logs_at, format_stack_trace, normalize_repeated_message,
+    summarize_analysis, ANALYSIS_MAX_ERRORS, ANALYSIS_MAX_FRAMES, ANALYSIS_MAX_LINES,
+    ANALYSIS_MAX_RELATED, ANALYSIS_MAX_REPEATED, ANALYSIS_MAX_WARNINGS,
+};
 pub use json::{from_json, to_json, to_json_pretty};
 pub use types::*;
 
