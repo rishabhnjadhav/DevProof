@@ -1,6 +1,6 @@
 # DevProof Rust migration
 
-Status: Phase 3 complete.
+Status: Phase 4 complete.
 Branch: `rust-rewrite` (never `main`).
 
 ## 1. Repository audit
@@ -446,3 +446,91 @@ production implementation: build a WASM target, put the differential corpus in
 CI, review the ICU/WASM size cost, and roll it out behind a feature flag with
 the TypeScript path as the fallback. Server-side sharing could adopt the napi
 adapter earlier because it is already Node-only.
+
+## 12. Phase 4 result
+
+Scope: secret detection, redaction and validation. Reports and exports were
+not migrated. The TypeScript modules remain the production implementation.
+
+### Delivered
+
+- `secrets.rs`: all 28 built-in detectors, custom patterns, preference
+  toggles, overlap resolution by pattern priority, per-pattern (600) and
+  per-section (2,000) caps, masking, placeholder filtering and issue messages.
+- `redact.rs`: decision-aware text and section redaction, overlap and bounds
+  guards, placeholder summary and sanitized text assembly.
+- `validation.rs`: Zod-equivalent share request, report draft, custom pattern,
+  settings, file, redaction and identifier validation with exact issue paths,
+  messages and ordering; `normalizeSettings` with clamping and fallback.
+- `js::PositionResolver` now exposes UTF-16 offsets, so `SecretMatch.start`/
+  `end` match JavaScript code-unit indices.
+- Three new differential corpora and tests.
+
+### Differential coverage
+
+Secrets corpus (`rust/fixtures/secrets-corpus.json`):
+
+- 18 scans, 5 redaction results, 8 custom-pattern tests, 12 pattern
+  validations and 1 direct `redactText` case.
+- 27 of the 28 built-in detector IDs produce matches across the corpus.
+  `anthropic-key` is unreachable: the earlier `openai-key` pattern matches
+  every string it could match and wins overlap resolution. This is existing
+  TypeScript behaviour, recorded as `anthropic-shadowed-by-openai`, not a
+  regression and not "fixed" here.
+- Cases include empty input, whitespace, malformed lines, multiline private
+  keys, unterminated keys, Unicode/CRLF content, duplicate section IDs,
+  placeholders, disabled preferences, custom patterns (valid, disabled,
+  invalid flags), overlapping ranges, out-of-bounds matches and the
+  600-match per-pattern cap.
+
+Validation corpus (`rust/fixtures/validation-corpus.json`):
+
+- 64 share-request cases (7 valid, 57 invalid), 15 settings normalization
+  cases, 8 custom-pattern cases, 5 report IDs and 5 delete tokens.
+- Covers missing/wrong-typed fields, every length bound, enums, literals,
+  arrays, records, nested objects, transforms (trim), defaults, unknown-key
+  stripping, array-too-big short-circuiting, issue ordering and all three
+  cross-field refinements.
+
+All recorded cases pass in Rust.
+
+### Security results
+
+- ReDoS guard rules are ported and tested against nested quantifiers,
+  quantified alternations, huge repeats and backreferences; valid lookbehind
+  patterns are still accepted.
+- `SecretMatch`'s `Debug` implementation never prints the detected value.
+  A regression test asserts a scanned secret does not appear in debug output.
+- Custom-pattern compile errors never include the sample being tested.
+- Overlapping and out-of-bounds redaction ranges are covered by fixtures.
+- No built-in detector was weakened; all patterns are the original sources.
+- The server re-scan path was not modified.
+
+### Remaining mismatches
+
+- Regex syntax error text: V8 versus `regress`. Validity matches; wording is
+  engine-specific and marked `engine-syntax` in the corpora.
+- Custom patterns are JavaScript regexes; `regress` targets ES2018 and assumes
+  `u` semantics. Edge differences for exotic custom patterns (astral dot
+  counting, Unicode case folding) are possible but not observed in the corpus.
+- Masking/truncation that would split a surrogate pair yields U+FFFD in Rust.
+- `localeCompare` collation remains pinned to ICU4X root in Rust.
+
+### Quality checks
+
+```
+npm test            34 passed (10 files)
+npm run typecheck   clean
+npm run build       success
+cargo test          63 passed (49 unit, 1 analysis parity, 3 contracts,
+                             5 secrets parity, 5 validation parity)
+cargo clippy        clean with -D warnings
+cargo fmt --check   clean
+```
+
+### Phase 5 readiness
+
+Ready to proceed to the next migration phase. The three modules are
+independently testable, fully replayable against TypeScript, and no production
+code was switched. Integration still needs a WASM target for browser use and a
+feature-flagged rollout with the differential suites in CI.

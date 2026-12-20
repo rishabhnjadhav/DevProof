@@ -36,6 +36,24 @@ backreferences and JavaScript's ASCII `\d`/`\w`/`\b` semantics.
 
 The TypeScript implementation remains the one used by the application.
 
+## Secrets, redaction and validation
+
+- `secrets`: all 28 built-in detectors, custom patterns, preference toggles,
+  overlap resolution, per-pattern and per-section caps, masking and
+  placeholder filtering.
+- `redact`: decision-aware text/section redaction with UTF-16 offsets and
+  overlap guards.
+- `validation`: Zod-equivalent schemas with exact issue paths, messages and
+  ordering, plus `normalizeSettings`.
+
+Secret detectors run on `regress`: they use lookbehind, and JavaScript's
+ASCII `\d`/`\w`/`\b`, Unicode `\s` and non-`u` case folding must be preserved.
+`SecretMatch.start`/`end` are UTF-16 offsets, converted from Rust byte offsets.
+
+Known incompatibility: regex *syntax error text* comes from V8 in TypeScript
+and from `regress` in Rust. Validity is identical; the wording is not. The
+corpus marks those cases `engine-syntax` and compares the outcome only.
+
 ## Differential corpus
 
 `rust/fixtures/analysis-corpus.json` is recorded from the real TypeScript
@@ -44,6 +62,11 @@ input, malformed lines, every stack flavour, Unicode, CRLF, caps, a 20k-line
 section and seeded fuzz cases). The Rust test
 `crates/devproof-core/tests/analysis_parity.rs` replays every case and reports
 the first differing JSON path.
+
+Phase 4 adds `secrets-corpus.json` (recorded by
+`scripts/secrets-fixtures.test.ts`) and `validation-corpus.json` (recorded by
+`scripts/validation-fixtures.test.ts`), replayed by `tests/secrets_parity.rs`
+and `tests/validation_parity.rs`.
 
 ```bash
 DEVPROOF_WRITE_FIXTURES=1 npm test -- scripts/analysis-fixtures.test.ts
