@@ -10,6 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:rust": "cargo test --manifest-path rust/Cargo.toml",
+    "test:e2e": "playwright test",
+    "build:wasm": "bash scripts/build-wasm.sh",
     "build:rust": "cargo build --manifest-path rust/Cargo.toml --release",
     "typecheck": "tsc --noEmit"
   },
@@ -24,6 +26,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^24.0.0",
